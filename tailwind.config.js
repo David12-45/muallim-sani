@@ -1,20 +1,22 @@
 /** @type {import('tailwindcss').Config} */
 
-// Дизайн-система «Восточная рукопись» (Ivory Manuscript / Emerald & Gold).
-// Тёплая песочно-графитовая нейтральная шкала (вместо холодного синего slate),
-// глубокий изумрудный акцент, благородное золото, мягкие тёплые тени.
+// Modern Duolingo-inspired Clean Minimalist Design System (Му'аллим Сани)
+// Crisp Slate neutrals, vibrant Emerald primary, warm Amber gamification accents.
 const slate = {
-  50:  '#F8F6F0',
-  100: '#EFECE2',
-  200: '#DFD9C8',
-  300: '#C6BFAA',
-  400: '#9C9683',
-  500: '#78725F',
-  600: '#5B5646',
-  700: '#433F33',
-  800: '#2F2C24',
-  900: '#1E1C16',
-  950: '#131208',
+  50:  '#F8FAFC',
+  100: '#F1F5F9',
+  200: '#E2E8F0',
+  300: '#CBD5E1',
+  400: '#94A3B8',
+  500: '#64748B',
+  600: '#475569',
+  650: '#3B485C',
+  700: '#334155',
+  750: '#263244',
+  800: '#1E293B',
+  850: '#162030',
+  900: '#0F172A',
+  950: '#090D16',
 };
 
 const emerald = {
@@ -26,25 +28,25 @@ const emerald = {
   500: '#10B981',
   600: '#059669',
   700: '#047857',
-  750: '#06513D',
+  750: '#06674B',
   800: '#065F46',
-  850: '#05452F',
-  900: '#05372A',
-  950: '#02241C',
+  850: '#064E3B',
+  900: '#064E3B',
+  950: '#022C22',
 };
 
-const gold = {
-  50:  '#FBF7EA',
-  100: '#F6ECCB',
-  200: '#EDD98F',
-  300: '#E3C25C',
-  400: '#D9AC35',
-  500: '#C9962B',
-  600: '#A97721',
-  700: '#8A5C1E',
-  800: '#6F4A1D',
-  900: '#5C3D1C',
-  950: '#38230E',
+const amber = {
+  50:  '#FFFBEB',
+  100: '#FEF3C7',
+  200: '#FDE68A',
+  300: '#FCD34D',
+  400: '#FBBF24',
+  500: '#F59E0B',
+  600: '#D97706',
+  700: '#B45309',
+  800: '#92400E',
+  900: '#78350F',
+  950: '#451A03',
 };
 
 export default {
@@ -70,22 +72,22 @@ export default {
       colors: {
         slate,
         emerald,
-        gold,
-        amber: gold,
+        amber,
+        gold: amber,
         ink: slate,
       },
       letterSpacing: {
         kicker: '0.12em',
       },
       boxShadow: {
-        'apple-xs': '0 1px 2px rgba(67, 48, 16, 0.05)',
-        'apple-sm': '0 1px 3px rgba(67, 48, 16, 0.06), 0 1px 2px rgba(67, 48, 16, 0.04)',
-        'apple-md': '0 4px 8px -2px rgba(67, 48, 16, 0.07), 0 2px 4px -1px rgba(67, 48, 16, 0.04)',
-        'apple-lg': '0 12px 28px -6px rgba(67, 48, 16, 0.10), 0 4px 10px -2px rgba(67, 48, 16, 0.05)',
-        'apple-xl': '0 24px 48px -8px rgba(67, 48, 16, 0.14), 0 8px 16px -4px rgba(67, 48, 16, 0.06)',
-        'glow-emerald': '0 0 0 1px rgba(16,185,129,0.3), 0 8px 24px -4px rgba(16,185,129,0.25)',
-        'glow-gold': '0 0 0 1px rgba(217, 172, 53, 0.35), 0 6px 18px -4px rgba(201, 150, 43, 0.30)',
-        'lift': '0 1px 3px rgba(67,48,16,0.05), 0 14px 30px -8px rgba(67,48,16,0.12)',
+        'apple-xs': '0 1px 2px rgba(15, 23, 42, 0.04)',
+        'apple-sm': '0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04)',
+        'apple-md': '0 4px 10px -2px rgba(15, 23, 42, 0.07), 0 2px 4px -1px rgba(15, 23, 42, 0.04)',
+        'apple-lg': '0 12px 28px -6px rgba(15, 23, 42, 0.10), 0 4px 10px -2px rgba(15, 23, 42, 0.05)',
+        'apple-xl': '0 24px 48px -8px rgba(15, 23, 42, 0.14), 0 8px 16px -4px rgba(15, 23, 42, 0.06)',
+        'glow-emerald': '0 0 0 1px rgba(16, 185, 129, 0.30), 0 8px 24px -4px rgba(16, 185, 129, 0.22)',
+        'glow-gold': '0 0 0 1px rgba(245, 158, 11, 0.35), 0 6px 18px -4px rgba(245, 158, 11, 0.28)',
+        'lift': '0 1px 3px rgba(15, 23, 42, 0.05), 0 14px 30px -8px rgba(15, 23, 42, 0.12)',
       },
       transitionTimingFunction: {
         'out-soft': 'cubic-bezier(0.16, 1, 0.3, 1)',

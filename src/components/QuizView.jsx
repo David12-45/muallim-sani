@@ -23,6 +23,7 @@ import {
   Zap,
   Trophy,
   CheckCircle2,
+  XCircle,
   Layers,
   Rocket,
   Sword,
@@ -416,44 +417,43 @@ export default function QuizView() {
       title: 'Обучающие игры',
       genre: '6 игр: звуки, точки, огласовки, слова, таджвид',
       icon: Brain,
-      badge: 'УЧЁБА 📖',
-      color: 'from-emerald-600 to-teal-700'
+      badge: 'УЧЁБА'
     },
     {
       id: 'classic_hub',
       title: 'Викторины',
       genre: 'Выживание, формы букв, блиц, пары',
       icon: Layers,
-      badge: 'ПРОВЕРКА 🧠',
-      color: 'from-slate-700 to-slate-900'
+      badge: 'ПРОВЕРКА'
     }
   ];
 
+  const isSelectedCorrect = isAnswered && currentQ && selectedOption === currentQ.correctAnswer;
+
   return (
     <div className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-28 md:pb-12 space-y-6">
-      {/* 0. USER LEVEL & KNOWLEDGE PROGRESS (WHERE THE USER IS AT) */}
+      {/* 0. USER LEVEL & KNOWLEDGE PROGRESS */}
       <LevelProgressBar onLevelChanged={(lvl) => setCurrentLevel(lvl)} />
 
-      {/* 1. ARCADE HEADER & GAME SELECTOR DECK */}
-      <div className="relative overflow-hidden rounded-[2rem] hero-mesh-gradient text-white p-6 sm:p-8 border border-gold-300/25 shadow-apple-xl space-y-6">
-        <div className="absolute inset-0 hero-arabesque pointer-events-none opacity-[0.15]" aria-hidden="true" />
+      {/* 1. UNIFIED DUOLINGO ARCADE HEADER & MODE SELECTOR */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-white to-emerald-50/70 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/35 p-6 sm:p-7 border-2 border-slate-200/90 dark:border-slate-800 border-b-[5px] border-b-slate-300/80 dark:border-b-slate-950 shadow-apple-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-amber-300 border border-white/15 mb-2.5 backdrop-blur-md shadow-sm">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/90 dark:border-emerald-500/30 mb-2.5">
               <Gamepad2 className="w-3.5 h-3.5" />
-              Тренажёр • Метод «Му'аллим Сани»
+              Тренажёр • Метод «Му&apos;аллим Сани»
             </span>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight text-slate-900 dark:text-white">
               Учитесь играя
             </h1>
           </div>
-          <p className="text-xs text-emerald-100/85 max-w-xs font-normal">
-            Задания адаптируются под ваш текущий уровень ({currentLevel?.shortTitle || 'Алфавит'})!
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-xs font-medium">
+            Задания автоматически подстраиваются под ваш уровень ({currentLevel?.shortTitle || 'Алфавит'}).
           </p>
         </div>
 
-        {/* Game Selector */}
-        <div className="grid grid-cols-2 gap-3">
+        {/* Tactile 3D Mode Selector */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {ARCADE_CARDS.map((card) => {
             const Icon = card.icon;
             const isSelected = activeArcade === card.id;
@@ -464,27 +464,27 @@ export default function QuizView() {
                   soundFx.playTap();
                   setActiveArcade(card.id);
                 }}
-                className={`p-4 rounded-2xl text-left transition-all flex flex-col justify-between active:scale-95 border ${
+                className={`p-4 rounded-2xl text-left transition-all flex flex-col justify-between border-2 border-b-4 active:border-b-2 active:translate-y-[2px] cursor-pointer ${
                   isSelected
-                    ? 'bg-white/15 text-white border-amber-300/80 shadow-apple-md backdrop-blur-md ring-2 ring-amber-400/20'
-                    : 'bg-black/25 hover:bg-black/35 text-slate-200 border-white/10 hover:border-white/20'
+                    ? 'bg-emerald-500 text-white border-emerald-500 border-b-emerald-700'
+                    : 'bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border-slate-200/90 dark:border-slate-700 border-b-slate-300 dark:border-b-slate-950 hover:border-emerald-300'
                 }`}
               >
                 <div className="flex items-center justify-between w-full mb-2.5">
-                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                    isSelected ? 'bg-white/20 text-white' : 'bg-white/10 text-emerald-300'
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                    isSelected ? 'bg-white/20 text-white' : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400'
                   }`}>
                     <Icon className="w-4 h-4" />
                   </div>
-                  <span className={`text-[9px] font-semibold px-2 py-0.5 rounded-full ${
-                    isSelected ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-white/10 text-slate-300'
+                  <span className={`text-[10px] font-extrabold tracking-wider px-2.5 py-0.5 rounded-full ${
+                    isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
                   }`}>
                     {card.badge}
                   </span>
                 </div>
                 <div>
-                  <div className="text-xs sm:text-sm font-bold leading-tight">{card.title}</div>
-                  <div className={`text-[10px] mt-0.5 ${isSelected ? 'text-white/90' : 'text-slate-300/80'}`}>
+                  <div className="text-sm sm:text-base font-extrabold leading-tight">{card.title}</div>
+                  <div className={`text-[11px] mt-0.5 ${isSelected ? 'text-emerald-50/90' : 'text-slate-500 dark:text-slate-400'}`}>
                     {card.genre}
                   </div>
                 </div>
@@ -494,77 +494,53 @@ export default function QuizView() {
         </div>
       </div>
 
-      {/* 2. ACTIVE ARCADE GAME DISPLAY (ADAPTED TO USER KNOWLEDGE LEVEL) */}
+      {/* 2. ACTIVE ARCADE GAME DISPLAY */}
       {activeArcade === 'learn' && <LearningGamesHub level={currentLevel} />}
 
       {/* 3. CLASSIC TRAINERS HUB */}
       {activeArcade === 'classic_hub' && (
         <div className="max-w-3xl mx-auto space-y-5">
-          {/* 4 Classic Mode Tabs (iOS Segmented Control) */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-200/60 dark:bg-slate-800/60 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/60 shadow-apple-xs">
-            <button
-              onClick={() => setGameMode('classic')}
-              className={`py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all ${
-                gameMode === 'classic'
-                  ? 'bg-[#FFFDF8] dark:bg-slate-900 text-slate-900 dark:text-white shadow-apple-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <Heart className="w-4 h-4 text-rose-500 shrink-0" />
-              <span className="truncate">Выживание</span>
-            </button>
-
-            <button
-              onClick={() => setGameMode('forms')}
-              className={`py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all ${
-                gameMode === 'forms'
-                  ? 'bg-[#FFFDF8] dark:bg-slate-900 text-slate-900 dark:text-white shadow-apple-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <Layers className="w-4 h-4 text-teal-500 shrink-0" />
-              <span className="truncate">Формы букв</span>
-            </button>
-
-            <button
-              onClick={() => setGameMode('blitz')}
-              className={`py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all ${
-                gameMode === 'blitz'
-                  ? 'bg-[#FFFDF8] dark:bg-slate-900 text-slate-900 dark:text-white shadow-apple-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <Timer className="w-4 h-4 text-amber-500 shrink-0" />
-              <span className="truncate">Блиц 60с</span>
-            </button>
-
-            <button
-              onClick={() => setGameMode('pairs')}
-              className={`py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all ${
-                gameMode === 'pairs'
-                  ? 'bg-[#FFFDF8] dark:bg-slate-900 text-slate-900 dark:text-white shadow-apple-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <Grid className="w-4 h-4 text-purple-500 shrink-0" />
-              <span className="truncate">Найди пары</span>
-            </button>
+          {/* 4 Classic Mode Tabs */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {[
+              { id: 'classic', label: 'Выживание', icon: Heart, iconColor: 'text-rose-500' },
+              { id: 'forms', label: 'Формы букв', icon: Layers, iconColor: 'text-teal-500' },
+              { id: 'blitz', label: 'Блиц 60с', icon: Timer, iconColor: 'text-amber-500' },
+              { id: 'pairs', label: 'Найди пары', icon: Grid, iconColor: 'text-violet-500' }
+            ].map((m) => {
+              const Icon = m.icon;
+              const active = gameMode === m.id;
+              return (
+                <button
+                  key={m.id}
+                  onClick={() => setGameMode(m.id)}
+                  className={`py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all border-2 border-b-4 active:border-b-2 active:translate-y-[2px] cursor-pointer ${
+                    active
+                      ? 'bg-emerald-500 border-emerald-500 border-b-emerald-700 text-white'
+                      : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 border-b-slate-300 dark:border-b-slate-950 text-slate-700 dark:text-slate-300 hover:border-emerald-300'
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : m.iconColor}`} />
+                  <span className="truncate">{m.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           {gameMode === 'pairs' ? (
-            <div className="bg-[#FFFDF8] dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800 shadow-apple-md">
+            <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border-2 border-slate-200/90 dark:border-slate-800 border-b-4 shadow-apple-sm">
               <div className="flex items-center justify-between mb-5 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
                     Соедините слово и его чтение
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Найдено пар: <strong>{matchedPairIds.length} / 6</strong> • Ходов: {movesCount}
                   </p>
                 </div>
                 <button
                   onClick={initPairsGame}
-                  className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors active:scale-95"
+                  className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors active:scale-95 cursor-pointer"
                   title="Новые слова"
                 >
                   <RotateCcw className="w-4 h-4" />
@@ -572,15 +548,15 @@ export default function QuizView() {
               </div>
 
               {matchedPairIds.length === 6 ? (
-                <div className="py-8 text-center space-y-3">
+                <div className="py-8 text-center space-y-3 animate-duo-pop">
                   <Trophy className="w-14 h-14 text-amber-400 mx-auto mb-2 animate-bounce" />
                   <h3 className="text-2xl font-black text-slate-900 dark:text-white">
                     Все 6 пар найдены за {movesCount} ходов!
                   </h3>
-                  <p className="text-sm text-emerald-600 dark:text-emerald-400 font-bold">+90 XP заработано!</p>
+                  <p className="text-sm text-emerald-600 dark:text-emerald-400 font-extrabold">+90 XP заработано!</p>
                   <button
                     onClick={initPairsGame}
-                    className="mt-4 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm inline-flex items-center gap-2 shadow-apple-sm active:scale-95 transition-all"
+                    className="mt-4 px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-sm inline-flex items-center gap-2 border-2 border-emerald-500 border-b-4 border-b-emerald-700 active:border-b-2 active:translate-y-[2px] transition-all cursor-pointer"
                   >
                     <RotateCcw className="w-4 h-4" />
                     <span>Сыграть ещё партию</span>
@@ -598,14 +574,14 @@ export default function QuizView() {
                         key={card.id}
                         onClick={() => handleCardTap(card)}
                         disabled={isMatched}
-                        className={`h-20 sm:h-24 rounded-2xl border p-2 flex items-center justify-center text-center transition-all select-none active:scale-95 shadow-apple-xs ${
+                        className={`h-20 sm:h-24 rounded-2xl border-2 border-b-4 p-2 flex items-center justify-center text-center transition-all select-none active:border-b-2 active:translate-y-[2px] cursor-pointer disabled:cursor-default ${
                           isMatched
-                            ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300/80 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400 opacity-50 scale-95'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400 opacity-50 scale-95'
                             : isWrong
-                            ? 'bg-rose-500 text-white border-rose-600 shadow-apple-sm animate-pulse'
+                            ? 'bg-rose-500 text-white border-rose-500 border-b-rose-700 animate-pulse'
                             : isSelected
-                            ? 'bg-amber-400 text-slate-950 border-amber-500 shadow-apple-sm scale-[1.03] ring-2 ring-amber-400/20'
-                            : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200/80 dark:border-slate-700/60 text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-slate-600 hover:bg-white dark:hover:bg-slate-800'
+                            ? 'bg-amber-400 text-slate-950 border-amber-400 border-b-amber-600 scale-[1.02]'
+                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 border-b-slate-300 dark:border-b-slate-950 text-slate-900 dark:text-white hover:border-emerald-400'
                         }`}
                       >
                         {isMatched ? (
@@ -629,10 +605,10 @@ export default function QuizView() {
               )}
             </div>
           ) : !quizFinished && currentQ ? (
-            <div className="bg-[#FFFDF8] dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800 shadow-apple-md">
+            <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border-2 border-slate-200/90 dark:border-slate-800 border-b-4 shadow-apple-sm">
               <div className="flex items-center justify-between gap-2 mb-4">
                 {gameMode === 'classic' || gameMode === 'forms' ? (
-                  <div className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-900/40">
+                  <div className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-900/50">
                     {[1, 2, 3].map(h => (
                       <Heart
                         key={h}
@@ -643,8 +619,8 @@ export default function QuizView() {
                     ))}
                   </div>
                 ) : (
-                  <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-sm font-bold ${
-                    timeLeft <= 10 ? 'bg-rose-600 text-white animate-pulse' : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
+                  <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-sm font-extrabold ${
+                    timeLeft <= 10 ? 'bg-rose-500 text-white animate-pulse' : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
                   }`}>
                     <Timer className="w-4 h-4" />
                     <span>{timeLeft} сек</span>
@@ -653,36 +629,38 @@ export default function QuizView() {
 
                 <div className="flex items-center gap-2">
                   {combo >= 2 && (
-                    <span className="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-xs font-bold flex items-center gap-1 border border-amber-200 dark:border-amber-800/60">
+                    <span className="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-xs font-extrabold flex items-center gap-1 border border-amber-200 dark:border-amber-800/60">
                       <Zap className="w-3.5 h-3.5 fill-current" />
                       Комбо x{combo}
                     </span>
                   )}
-                  <span className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                  <span className="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
                     Счёт: {score}
                   </span>
                 </div>
               </div>
 
               {(gameMode === 'classic' || gameMode === 'forms') && (
-                <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-5">
+                <div className="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-0.5 mb-5 border border-slate-200/70 dark:border-slate-700">
                   <div
-                    className="h-full bg-emerald-500 transition-all duration-300 rounded-full"
+                    className="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all duration-300 rounded-full relative"
                     style={{ width: `${((currentQuestion + 1) / questions.length) * 100}%` }}
-                  />
+                  >
+                    <div className="absolute inset-x-1 top-0.5 h-1 rounded-full bg-white/35" />
+                  </div>
                 </div>
               )}
 
-              <p className="text-slate-800 dark:text-slate-200 font-bold text-xs sm:text-base text-center mb-5">
+              <p className="text-slate-800 dark:text-slate-100 font-extrabold text-sm sm:text-base text-center mb-5">
                 {currentQ.prompt}
               </p>
 
-              <div className="flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-slate-850/60 rounded-2xl border border-slate-200/60 dark:border-slate-800 mb-5">
+              <div className="flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-slate-800/70 rounded-2xl border-2 border-slate-200/80 dark:border-slate-700 mb-5">
                 {currentQ.displayLetter && (
                   <button
                     type="button"
                     onClick={() => audioService.playLetter(currentQ.displayLetter)}
-                    className="inline-flex items-center gap-3 px-5 py-2.5 rounded-2xl bg-[#FFFDF8] dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 hover:border-emerald-500 shadow-apple-xs transition-all active:scale-95 cursor-pointer"
+                    className="inline-flex items-center gap-3 px-5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200/90 dark:border-slate-700 border-b-4 hover:border-emerald-400 active:border-b-2 active:translate-y-[2px] transition-all cursor-pointer"
                     title="Послушать произношение буквы"
                   >
                     <span className="font-arabic text-5xl sm:text-6xl font-bold text-emerald-600 dark:text-emerald-400" dir="rtl">
@@ -696,7 +674,7 @@ export default function QuizView() {
                   <button
                     type="button"
                     onClick={() => audioService.speakArabic(currentQ.displayWord)}
-                    className="inline-flex items-center gap-3 px-5 py-2.5 rounded-2xl bg-[#FFFDF8] dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 hover:border-emerald-500 shadow-apple-xs transition-all active:scale-95 cursor-pointer"
+                    className="inline-flex items-center gap-3 px-5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200/90 dark:border-slate-700 border-b-4 hover:border-emerald-400 active:border-b-2 active:translate-y-[2px] transition-all cursor-pointer"
                     title="Послушать произношение слова"
                   >
                     <span className="font-arabic text-4xl sm:text-5xl font-bold text-slate-900 dark:text-white leading-relaxed" dir="rtl">
@@ -710,13 +688,19 @@ export default function QuizView() {
               <div className="grid grid-cols-2 gap-3">
                 {currentQ.options.map((opt, idx) => {
                   const isSelected = selectedOption === opt;
-                  let btnClass = 'bg-[#FFFDF8] dark:bg-slate-850 border-slate-200/80 dark:border-slate-750 text-slate-800 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 shadow-apple-xs';
+                  let btnClass =
+                    'bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 border-b-4 border-b-slate-300 dark:border-b-slate-950 text-slate-800 dark:text-slate-100 hover:border-emerald-400 active:border-b-2 active:translate-y-[2px]';
 
                   if (isAnswered) {
                     if (opt === currentQ.correctAnswer) {
-                      btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200 font-bold ring-2 ring-emerald-500/20';
+                      btnClass =
+                        'bg-emerald-50 border-2 border-emerald-500 border-b-4 border-b-emerald-600 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200 font-bold';
                     } else if (isSelected && opt !== currentQ.correctAnswer) {
-                      btnClass = 'bg-rose-50 border-rose-500 text-rose-900 dark:bg-rose-950/70 dark:text-rose-200';
+                      btnClass =
+                        'bg-rose-50 border-2 border-rose-500 border-b-4 border-b-rose-600 text-rose-900 dark:bg-rose-950/70 dark:text-rose-200';
+                    } else {
+                      btnClass =
+                        'opacity-45 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 text-slate-500';
                     }
                   }
 
@@ -725,7 +709,7 @@ export default function QuizView() {
                       key={idx}
                       onClick={() => handleSelectOption(opt)}
                       disabled={isAnswered}
-                      className={`p-3.5 sm:p-4 rounded-2xl border text-center transition-all active:scale-95 ${
+                      className={`p-3.5 sm:p-4 rounded-2xl text-center transition-all cursor-pointer disabled:cursor-default ${
                         currentQ.isArabicOptions
                           ? 'font-arabic text-3xl sm:text-4xl font-bold'
                           : 'font-mono text-xs sm:text-base font-bold'
@@ -738,15 +722,46 @@ export default function QuizView() {
                 })}
               </div>
 
+              {/* Duolingo-style Green / Red Bottom Feedback Banner */}
               {isAnswered && (gameMode === 'classic' || gameMode === 'forms') && (
-                <div className="mt-5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-850/60 border border-slate-200/80 dark:border-slate-800">
-                  <p className="text-xs text-slate-600 dark:text-slate-300 font-normal">
-                    <strong className="font-semibold text-slate-900 dark:text-white">Пояснение:</strong> {currentQ.explanation}
-                  </p>
+                <div
+                  className={`mt-5 p-4 sm:p-5 rounded-2xl border-2 animate-duo-pop space-y-3.5 ${
+                    isSelectedCorrect
+                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700/80'
+                      : 'bg-rose-50 dark:bg-rose-950/50 border-rose-300 dark:border-rose-700/80'
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-white ${
+                        isSelectedCorrect ? 'bg-emerald-500' : 'bg-rose-500'
+                      }`}
+                    >
+                      {isSelectedCorrect ? <CheckCircle2 className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
+                    </div>
+                    <div>
+                      <div
+                        className={`text-sm font-extrabold ${
+                          isSelectedCorrect
+                            ? 'text-emerald-800 dark:text-emerald-200'
+                            : 'text-rose-800 dark:text-rose-200'
+                        }`}
+                      >
+                        {isSelectedCorrect ? 'Правильно! Отличная работа!' : 'Не совсем верно'}
+                      </div>
+                      <p className="text-xs text-slate-700 dark:text-slate-300 mt-0.5">
+                        {currentQ.explanation}
+                      </p>
+                    </div>
+                  </div>
 
                   <button
                     onClick={handleNext}
-                    className="mt-3.5 w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-apple-sm active:scale-95 transition-all"
+                    className={`w-full py-3 rounded-2xl text-white font-extrabold text-sm border-2 border-b-4 active:border-b-2 active:translate-y-[2px] transition-all cursor-pointer ${
+                      isSelectedCorrect
+                        ? 'bg-emerald-500 hover:bg-emerald-400 border-emerald-500 border-b-emerald-700'
+                        : 'bg-rose-500 hover:bg-rose-400 border-rose-500 border-b-rose-700'
+                    }`}
                   >
                     {currentQuestion + 1 < questions.length ? 'Дальше →' : 'Показать итог'}
                   </button>
@@ -754,8 +769,8 @@ export default function QuizView() {
               )}
             </div>
           ) : (
-            <div className="bg-[#FFFDF8] dark:bg-slate-900 rounded-3xl p-8 border border-slate-200/80 dark:border-slate-800 text-center shadow-apple-md space-y-3">
-              <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center mb-2 border border-emerald-200/60 dark:border-emerald-800/60">
+            <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border-2 border-slate-200/90 dark:border-slate-800 border-b-4 text-center shadow-apple-sm space-y-3 animate-duo-pop">
+              <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center mb-2 border-2 border-emerald-200 dark:border-emerald-800/60">
                 <Sparkles className="w-8 h-8" />
               </div>
               <h2 className="text-2xl font-black text-slate-900 dark:text-white">
@@ -767,7 +782,7 @@ export default function QuizView() {
 
               <button
                 onClick={() => initGameSession(gameMode)}
-                className="mt-4 inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-apple-sm active:scale-95 transition-all"
+                className="mt-4 inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-sm border-2 border-emerald-500 border-b-4 border-b-emerald-700 active:border-b-2 active:translate-y-[2px] transition-all cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Играть ещё раз</span>

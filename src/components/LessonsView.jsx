@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { MODULES, ALL_LESSONS } from '../data/book';
 import { storageService } from '../services/storage';
 import { audioService } from '../services/audio';
@@ -14,7 +14,9 @@ import {
   ChevronDown,
   ChevronUp,
   Trophy,
-  Flame
+  Flame,
+  Lock,
+  Target
 } from 'lucide-react';
 
 const MODULE_SHORT_TITLES = {
@@ -36,7 +38,8 @@ const UNIT_THEMES = {
     nodeDone: 'bg-emerald-500 border-b-[7px] border-emerald-700 text-white',
     ring: 'ring-emerald-400/35',
     bubbleText: 'text-emerald-600 dark:text-emerald-400',
-    dot: 'bg-emerald-300 dark:bg-emerald-700/70'
+    dot: 'bg-emerald-300 dark:bg-emerald-700/70',
+    accentTint: 'text-emerald-500 dark:text-emerald-400 bg-emerald-50/90 dark:bg-emerald-950/50 border-emerald-200/80 dark:border-emerald-800/60'
   },
   m2: {
     banner: 'bg-sky-500 border-b-[5px] border-sky-700 text-white',
@@ -45,7 +48,8 @@ const UNIT_THEMES = {
     nodeDone: 'bg-sky-500 border-b-[7px] border-sky-700 text-white',
     ring: 'ring-sky-400/35',
     bubbleText: 'text-sky-600 dark:text-sky-400',
-    dot: 'bg-sky-300 dark:bg-sky-700/70'
+    dot: 'bg-sky-300 dark:bg-sky-700/70',
+    accentTint: 'text-sky-500 dark:text-sky-400 bg-sky-50/90 dark:bg-sky-950/50 border-sky-200/80 dark:border-sky-800/60'
   },
   m3: {
     banner: 'bg-violet-500 border-b-[5px] border-violet-700 text-white',
@@ -54,7 +58,8 @@ const UNIT_THEMES = {
     nodeDone: 'bg-violet-500 border-b-[7px] border-violet-700 text-white',
     ring: 'ring-violet-400/35',
     bubbleText: 'text-violet-600 dark:text-violet-400',
-    dot: 'bg-violet-300 dark:bg-violet-700/70'
+    dot: 'bg-violet-300 dark:bg-violet-700/70',
+    accentTint: 'text-violet-500 dark:text-violet-400 bg-violet-50/90 dark:bg-violet-950/50 border-violet-200/80 dark:border-violet-800/60'
   },
   m4: {
     banner: 'bg-amber-500 border-b-[5px] border-amber-700 text-white',
@@ -63,7 +68,8 @@ const UNIT_THEMES = {
     nodeDone: 'bg-amber-500 border-b-[7px] border-amber-700 text-white',
     ring: 'ring-amber-400/35',
     bubbleText: 'text-amber-600 dark:text-amber-400',
-    dot: 'bg-amber-300 dark:bg-amber-700/70'
+    dot: 'bg-amber-300 dark:bg-amber-700/70',
+    accentTint: 'text-amber-600 dark:text-amber-400 bg-amber-50/90 dark:bg-amber-950/50 border-amber-200/80 dark:border-amber-800/60'
   },
   m5: {
     banner: 'bg-rose-500 border-b-[5px] border-rose-700 text-white',
@@ -72,7 +78,8 @@ const UNIT_THEMES = {
     nodeDone: 'bg-rose-500 border-b-[7px] border-rose-700 text-white',
     ring: 'ring-rose-400/35',
     bubbleText: 'text-rose-600 dark:text-rose-400',
-    dot: 'bg-rose-300 dark:bg-rose-700/70'
+    dot: 'bg-rose-300 dark:bg-rose-700/70',
+    accentTint: 'text-rose-500 dark:text-rose-400 bg-rose-50/90 dark:bg-rose-950/50 border-rose-200/80 dark:border-rose-800/60'
   },
   m6: {
     banner: 'bg-teal-500 border-b-[5px] border-teal-700 text-white',
@@ -81,7 +88,8 @@ const UNIT_THEMES = {
     nodeDone: 'bg-teal-500 border-b-[7px] border-teal-700 text-white',
     ring: 'ring-teal-400/35',
     bubbleText: 'text-teal-600 dark:text-teal-400',
-    dot: 'bg-teal-300 dark:bg-teal-700/70'
+    dot: 'bg-teal-300 dark:bg-teal-700/70',
+    accentTint: 'text-teal-600 dark:text-teal-400 bg-teal-50/90 dark:bg-teal-950/50 border-teal-200/80 dark:border-teal-800/60'
   },
   m7: {
     banner: 'bg-emerald-600 border-b-[5px] border-emerald-800 text-white',
@@ -90,12 +98,73 @@ const UNIT_THEMES = {
     nodeDone: 'bg-emerald-600 border-b-[7px] border-emerald-800 text-white',
     ring: 'ring-amber-400/40',
     bubbleText: 'text-emerald-600 dark:text-emerald-400',
-    dot: 'bg-emerald-300 dark:bg-emerald-700/70'
+    dot: 'bg-emerald-300 dark:bg-emerald-700/70',
+    accentTint: 'text-emerald-600 dark:text-emerald-400 bg-emerald-50/90 dark:bg-emerald-950/50 border-emerald-200/80 dark:border-emerald-800/60'
   }
 };
 
 // Sinusoidal S-curve horizontal offsets (px) for the Duolingo winding path
 const PATH_OFFSETS = [0, 42, 64, 42, 0, -42, -64, -42];
+
+// Clean minimalist Islamic pathway ornaments tucked beside S-curve bends
+function PathOrnament({ variant = 0, className = '' }) {
+  const type = variant % 3;
+  if (type === 0) {
+    // Crescent & Star
+    return (
+      <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 flex items-center justify-center shadow-apple-xs ${className}`} aria-hidden="true">
+        <svg viewBox="0 0 48 48" className="w-8 h-8 sm:w-9 sm:h-9" fill="none">
+          <path
+            d="M31.5 31.8A13.5 13.5 0 0 1 18.2 10.5a13.5 13.5 0 1 0 19.3 19.3 13.4 13.4 0 0 1-6 2Z"
+            fill="currentColor"
+            opacity="0.9"
+          />
+          <path
+            d="M32 13l1.3 2.8 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4L32 13Z"
+            fill="currentColor"
+            opacity="0.7"
+          />
+        </svg>
+      </div>
+    );
+  }
+  if (type === 1) {
+    // Stylized Mosque Dome
+    return (
+      <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 flex items-center justify-center shadow-apple-xs ${className}`} aria-hidden="true">
+        <svg viewBox="0 0 48 48" className="w-8 h-8 sm:w-9 sm:h-9" fill="none">
+          <path d="M24 8v3" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+          <path
+            d="M24 11c-5.5 3.8-9 8-9 13h18c0-5-3.5-9.2-9-13Z"
+            fill="currentColor"
+            opacity="0.85"
+          />
+          <rect x="11" y="24" width="26" height="14" rx="2.5" fill="currentColor" opacity="0.22" stroke="currentColor" strokeWidth="2" />
+          <path d="M20 38v-6a4 4 0 0 1 8 0v6" fill="currentColor" opacity="0.85" />
+          <path d="M9 17v21M39 17v21" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" opacity="0.65" />
+        </svg>
+      </div>
+    );
+  }
+  // Open Book (Mushaf on Rahle)
+  return (
+    <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 flex items-center justify-center shadow-apple-xs ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 48 48" className="w-8 h-8 sm:w-9 sm:h-9" fill="none">
+        <path
+          d="M24 16c-3.8-2.5-8.5-3.2-13-2.5v16.5c4.5-.7 9.2 0 13 2.5 3.8-2.5 8.5-3.2 13-2.5V13.5c-4.5-.7-9.2 0-13 2.5Z"
+          fill="currentColor"
+          opacity="0.18"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <path d="M24 16v16.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M15 20.5h5M15 25h5M28 20.5h5M28 25h5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+        <path d="M18 37l6-4.5 6 4.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" opacity="0.7" />
+      </svg>
+    </div>
+  );
+}
 
 function getLessonNodeSymbol(lesson) {
   if (lesson.letter) {
@@ -205,12 +274,25 @@ const SEVEN_CORE_SIGNS = [
   }
 ];
 
-export default function LessonsView({ onSelectLesson }) {
+export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
   const [selectedModuleId, setSelectedModuleId] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [showCheatSheet, setShowCheatSheet] = useState(false);
   const [activeSignId, setActiveSignId] = useState(null);
+  const [dailyQuest, setDailyQuest] = useState(() => storageService.getDailyQuestStatus());
   const moduleScrollRef = useRef(null);
+
+  useEffect(() => {
+    const sync = () => setDailyQuest(storageService.getDailyQuestStatus());
+    window.addEventListener('muallim-daily-quest-updated', sync);
+    window.addEventListener('muallim-daily-quest-completed', sync);
+    window.addEventListener('muallim-xp-updated', sync);
+    return () => {
+      window.removeEventListener('muallim-daily-quest-updated', sync);
+      window.removeEventListener('muallim-daily-quest-completed', sync);
+      window.removeEventListener('muallim-xp-updated', sync);
+    };
+  }, []);
 
   const progress = storageService.getProgress();
   const totalLessons = ALL_LESSONS.length;
@@ -219,6 +301,14 @@ export default function LessonsView({ onSelectLesson }) {
 
   const nextUnfinishedLesson =
     ALL_LESSONS.find(l => !progress.completedLessons[l.id]) || ALL_LESSONS[0];
+  const nextUnfinishedIdx = ALL_LESSONS.findIndex(l => l.id === nextUnfinishedLesson?.id);
+
+  // Daily Goal ring progress: 2 tasks (5 words listened + daily workout) -> 0..100%
+  const wordsPct = Math.min(1, (dailyQuest.wordsListenedToday || 0) / (dailyQuest.wordsTarget || 5));
+  const dailyRingPct = Math.round(((wordsPct * 0.5) + (dailyQuest.isWorkoutCompleted ? 0.5 : 0)) * 100);
+  const ringRadius = 18;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringDashOffset = ringCircumference * (1 - dailyRingPct / 100);
 
   const filteredModules = useMemo(() => {
     let mods = MODULES;
@@ -258,9 +348,17 @@ export default function LessonsView({ onSelectLesson }) {
     });
   };
 
+  const handleOpenDaily = () => {
+    if (onOpenDailyWorkout) {
+      onOpenDailyWorkout();
+    } else {
+      window.dispatchEvent(new CustomEvent('muallim-open-daily-workout'));
+    }
+  };
+
   return (
     <div className="max-w-3xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-28 md:pb-16 space-y-6">
-      {/* 1. CLEAN BLENDED HERO CARD */}
+      {/* 1. CLEAN BLENDED HERO CARD WITH DAILY GOAL RING */}
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-white to-emerald-50/70 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/35 p-6 sm:p-7 border-2 border-slate-200/90 dark:border-slate-800 border-b-[5px] border-b-slate-300/80 dark:border-b-slate-950 shadow-apple-sm">
         <div className="absolute -right-4 -bottom-8 opacity-[0.045] dark:opacity-[0.06] text-emerald-700 dark:text-emerald-300 pointer-events-none select-none" aria-hidden="true">
           <span className="font-arabic text-[170px] sm:text-[210px] font-bold leading-none">اقرأ</span>
@@ -288,27 +386,82 @@ export default function LessonsView({ onSelectLesson }) {
             </p>
           </div>
 
-          {/* Clean Duolingo Progress Bar */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
-              <span>Пройдено {completedCount} из {totalLessons} уроков</span>
-              <span className="text-emerald-600 dark:text-emerald-400 tabular-nums">{percent}%</span>
-            </div>
-            <div
-              className="w-full h-3.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-200/80 dark:border-slate-700"
-              role="progressbar"
-              aria-valuenow={percent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label={`Пройдено ${completedCount} из ${totalLessons} уроков`}
-            >
+          {/* Course Progress + Daily Goal Ring */}
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
+            {/* Course Progress Bar */}
+            <div className="sm:col-span-7 p-3.5 rounded-2xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 flex flex-col justify-center space-y-2">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
+                <span>Пройдено {completedCount} из {totalLessons} уроков</span>
+                <span className="text-emerald-600 dark:text-emerald-400 tabular-nums">{percent}%</span>
+              </div>
               <div
-                className="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all duration-500 rounded-full relative"
-                style={{ width: `${Math.max(percent, completedCount > 0 ? 5 : 2)}%` }}
+                className="w-full h-3 bg-slate-200/80 dark:bg-slate-900 rounded-full overflow-hidden p-0.5"
+                role="progressbar"
+                aria-valuenow={percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={`Пройдено ${completedCount} из ${totalLessons} уроков`}
               >
-                <div className="absolute inset-x-1 top-0.5 h-1 rounded-full bg-white/35" />
+                <div
+                  className="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all duration-500 rounded-full relative"
+                  style={{ width: `${Math.max(percent, completedCount > 0 ? 5 : 2)}%` }}
+                >
+                  <div className="absolute inset-x-1 top-0.5 h-1 rounded-full bg-white/35" />
+                </div>
               </div>
             </div>
+
+            {/* Interactive Daily Goal Ring Widget */}
+            <button
+              type="button"
+              onClick={handleOpenDaily}
+              className="sm:col-span-5 p-3 rounded-2xl bg-white dark:bg-slate-800/90 hover:bg-amber-50/40 dark:hover:bg-slate-800 border-2 border-slate-200/90 dark:border-slate-700 hover:border-amber-300 dark:hover:border-amber-500/50 flex items-center gap-3 text-left transition-all active:scale-[0.98] cursor-pointer group"
+            >
+              <div className="relative w-11 h-11 shrink-0 flex items-center justify-center">
+                <svg className="w-11 h-11 -rotate-90" viewBox="0 0 44 44" aria-hidden="true">
+                  <circle
+                    cx="22"
+                    cy="22"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="4.5"
+                    className="text-slate-200 dark:text-slate-700"
+                  />
+                  <circle
+                    cx="22"
+                    cy="22"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="4.5"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringDashOffset}
+                    className={`transition-all duration-500 ${
+                      dailyQuest.allDone ? 'text-emerald-500' : 'text-amber-500'
+                    }`}
+                  />
+                </svg>
+                <Target className={`w-4 h-4 absolute ${dailyQuest.allDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'}`} aria-hidden="true" />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-400">
+                  Цель дня
+                </div>
+                <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
+                  {dailyQuest.allDone
+                    ? 'Выполнена!'
+                    : dailyQuest.isWorkoutCompleted
+                    ? `${Math.min(dailyQuest.wordsListenedToday, dailyQuest.wordsTarget)}/${dailyQuest.wordsTarget} слов`
+                    : 'Разминка 1 мин'}
+                </div>
+                <div className="text-[10.5px] font-semibold text-emerald-600 dark:text-emerald-400 group-hover:underline">
+                  {dailyQuest.allDone ? 'Открыть серию' : 'Начать →'}
+                </div>
+              </div>
+            </button>
           </div>
 
           {/* Tactile 3D Duolingo Emerald CTA */}
@@ -394,7 +547,7 @@ export default function LessonsView({ onSelectLesson }) {
                       />
                     </div>
 
-                    <div className="py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/5">
+                    <div className="py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
                       <span className="font-arabic text-3xl font-bold text-slate-900 dark:text-white leading-normal" dir="rtl">
                         {sign.arabic}
                       </span>
@@ -516,8 +669,8 @@ export default function LessonsView({ onSelectLesson }) {
 
             return (
               <section key={module.id} className="space-y-6">
-                {/* Duolingo Unit Header Banner */}
-                <div className={`rounded-3xl p-5 sm:p-6 shadow-apple-sm ${theme.banner}`}>
+                {/* Sticky Duolingo Unit Header Banner */}
+                <div className={`sticky top-[68px] sm:top-[74px] z-20 rounded-3xl px-5 py-4 sm:px-6 sm:py-5 shadow-apple-md ${theme.banner}`}>
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1 min-w-0">
                       <div className="inline-flex items-center gap-2">
@@ -531,10 +684,10 @@ export default function LessonsView({ onSelectLesson }) {
                           </span>
                         )}
                       </div>
-                      <h3 className="text-lg sm:text-xl font-extrabold tracking-tight leading-snug pt-0.5">
+                      <h3 className="text-base sm:text-xl font-extrabold tracking-tight leading-snug pt-0.5">
                         {module.title}
                       </h3>
-                      <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-white/90 leading-snug line-clamp-2">
                         {module.description}
                       </p>
                     </div>
@@ -553,7 +706,9 @@ export default function LessonsView({ onSelectLesson }) {
                     const isDone = !!progress.completedLessons[lesson.id];
                     const stars = storageService.getLessonStars(lesson.id);
                     const isCurrentTarget = nextUnfinishedLesson?.id === lesson.id;
-                    const lessonGlobalIndex = ALL_LESSONS.findIndex(l => l.id === lesson.id) + 1;
+                    const lessonGlobalIdx = ALL_LESSONS.findIndex(l => l.id === lesson.id);
+                    const lessonGlobalIndex = lessonGlobalIdx + 1;
+                    const isUpcoming = !isDone && !isCurrentTarget && lessonGlobalIdx > nextUnfinishedIdx;
                     const offsetX = module.lessons.length === 1 ? 0 : PATH_OFFSETS[idx % PATH_OFFSETS.length];
                     const nextOffsetX =
                       idx < module.lessons.length - 1
@@ -561,105 +716,137 @@ export default function LessonsView({ onSelectLesson }) {
                         : 0;
                     const symbol = getLessonNodeSymbol(lesson);
                     const shortTitle = lesson.title.replace(/^Урок\s+\d+:\s*/, '');
+                    const showOrnament = module.lessons.length >= 4 && idx % 4 === 2;
 
                     return (
                       <React.Fragment key={lesson.id}>
-                        <div
-                          className="relative flex flex-col items-center z-10"
-                          style={{ transform: `translateX(${offsetX}px)` }}
-                        >
-                          {/* Floating Duolingo "НАЧАТЬ / ПРОДОЛЖИТЬ" Speech Bubble */}
-                          {isCurrentTarget && (
-                            <div className="mb-2.5 animate-duo-float">
-                              <div
-                                className={`relative px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 shadow-apple-md text-[11px] font-extrabold uppercase tracking-wider ${theme.bubbleText}`}
-                              >
-                                {completedCount === 0 ? 'Начать' : 'Продолжить'}
-                                <span
-                                  className="absolute -bottom-[7px] left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 bg-white dark:bg-slate-800 border-r-2 border-b-2 border-slate-200 dark:border-slate-700"
-                                  aria-hidden="true"
-                                />
-                              </div>
+                        <div className="relative w-full flex justify-center">
+                          {/* Subtle Duolingo-style pathway illustration on opposite side of S-bend */}
+                          {showOrnament && (
+                            <div
+                              className={`hidden min-[380px]:flex items-center justify-center absolute top-1/2 -translate-y-1/2 pointer-events-none ${
+                                offsetX >= 0 ? 'left-4 sm:left-14' : 'right-4 sm:right-14'
+                              }`}
+                            >
+                              <PathOrnament variant={module.number + Math.floor(idx / 4)} className={theme.accentTint} />
                             </div>
                           )}
 
-                          {/* Tactile 3D Circular Lesson Node */}
-                          <div className="relative flex items-center justify-center">
+                          <div
+                            className="relative flex flex-col items-center z-10"
+                            style={{ transform: `translateX(${offsetX}px)` }}
+                          >
+                            {/* Floating Duolingo "НАЧАТЬ / ПРОДОЛЖИТЬ" Speech Bubble */}
                             {isCurrentTarget && (
-                              <span
-                                className={`absolute -inset-2.5 rounded-full border-[5px] border-current opacity-25 pointer-events-none ${theme.bubbleText}`}
-                                aria-hidden="true"
-                              />
+                              <div className="mb-2.5 animate-duo-float">
+                                <div
+                                  className={`relative px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 shadow-apple-md text-[11px] font-extrabold uppercase tracking-wider ${theme.bubbleText}`}
+                                >
+                                  {completedCount === 0 ? 'Начать' : 'Продолжить'}
+                                  <span
+                                    className="absolute -bottom-[7px] left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 bg-white dark:bg-slate-800 border-r-2 border-b-2 border-slate-200 dark:border-slate-700"
+                                    aria-hidden="true"
+                                  />
+                                </div>
+                              </div>
                             )}
 
+                            {/* Tactile 3D Circular Lesson Node */}
+                            <div className="relative flex items-center justify-center">
+                              {isCurrentTarget && (
+                                <span
+                                  className={`absolute -inset-2.5 rounded-full border-[5px] border-current opacity-25 pointer-events-none ${theme.bubbleText}`}
+                                  aria-hidden="true"
+                                />
+                              )}
+
+                              <button
+                                type="button"
+                                onClick={() => onSelectLesson(lesson)}
+                                aria-label={`Урок ${lessonGlobalIndex}: ${shortTitle}`}
+                                title={isUpcoming ? 'Предстоящий урок (можно открыть заранее)' : shortTitle}
+                                className={`group relative w-[82px] h-[82px] sm:w-[88px] sm:h-[88px] rounded-full flex items-center justify-center transition-all duration-150 select-none cursor-pointer active:translate-y-[5px] active:border-b-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-500 ${
+                                  isCurrentTarget
+                                    ? `${theme.nodeActive} ring-8 ${theme.ring} shadow-apple-lg`
+                                    : isDone
+                                    ? `${theme.nodeDone} shadow-apple-md hover:brightness-105`
+                                    : isUpcoming
+                                    ? 'bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border-2 border-slate-200/90 dark:border-slate-700/80 border-b-[7px] border-b-slate-300 dark:border-b-slate-950 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-100 hover:border-emerald-300 dark:hover:border-emerald-600 shadow-apple-xs'
+                                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-100 border-2 border-slate-200 dark:border-slate-700 border-b-[7px] border-b-slate-300 dark:border-b-slate-950 hover:border-emerald-300 dark:hover:border-emerald-700 shadow-apple-sm'
+                                }`}
+                              >
+                                {/* Subtle Duolingo top gloss crescent */}
+                                <span
+                                  className={`pointer-events-none absolute top-2 inset-x-4 h-3 rounded-full ${
+                                    isCurrentTarget || isDone
+                                      ? 'bg-white/25'
+                                      : isUpcoming
+                                      ? 'bg-white/50 dark:bg-white/5'
+                                      : 'bg-slate-100/80 dark:bg-white/5'
+                                  }`}
+                                  aria-hidden="true"
+                                />
+
+                                <span
+                                  className={`font-arabic font-bold leading-none select-none ${symbol.size}`}
+                                  dir="rtl"
+                                >
+                                  {symbol.text}
+                                </span>
+
+                                {/* Completed checkmark badge */}
+                                {isDone && (
+                                  <span className="absolute -top-1 -right-1 w-7 h-7 rounded-full bg-amber-400 border-2 border-white dark:border-slate-900 text-amber-950 flex items-center justify-center shadow-xs">
+                                    <Check className="w-3.5 h-3.5 stroke-[3.5]" aria-hidden="true" />
+                                  </span>
+                                )}
+
+                                {/* Subtle upcoming lock indicator (still clickable!) */}
+                                {isUpcoming && (
+                                  <span className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 border-2 border-white dark:border-slate-900 text-slate-500 dark:text-slate-300 flex items-center justify-center">
+                                    <Lock className="w-3 h-3" aria-hidden="true" />
+                                  </span>
+                                )}
+                              </button>
+                            </div>
+
+                            {/* Stars row for completed lessons */}
+                            {isDone && (
+                              <div
+                                className="flex items-center justify-center gap-0.5 mt-1.5"
+                                aria-label={`Звёзды: ${stars} из 3`}
+                              >
+                                {[1, 2, 3].map((s) => (
+                                  <Star
+                                    key={s}
+                                    className={`w-3.5 h-3.5 ${
+                                      s <= stars
+                                        ? 'fill-amber-400 text-amber-500'
+                                        : 'text-slate-300 dark:text-slate-700'
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                            )}
+
+                            {/* Compact Lesson Caption */}
                             <button
                               type="button"
                               onClick={() => onSelectLesson(lesson)}
-                              aria-label={`Урок ${lessonGlobalIndex}: ${shortTitle}`}
-                              className={`group relative w-[82px] h-[82px] sm:w-[88px] sm:h-[88px] rounded-full flex items-center justify-center transition-all duration-150 select-none cursor-pointer active:translate-y-[5px] active:border-b-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-500 ${
-                                isCurrentTarget
-                                  ? `${theme.nodeActive} ring-8 ${theme.ring} shadow-apple-lg`
-                                  : isDone
-                                  ? `${theme.nodeDone} shadow-apple-md hover:brightness-105`
-                                  : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-100 border-2 border-slate-200 dark:border-slate-700 border-b-[7px] border-b-slate-300 dark:border-b-slate-950 hover:border-emerald-300 dark:hover:border-emerald-700 shadow-apple-sm'
+                              className={`mt-1.5 px-3 py-1 rounded-xl border shadow-apple-xs hover:border-emerald-400 dark:hover:border-emerald-600 transition-colors max-w-[175px] text-center cursor-pointer ${
+                                isUpcoming
+                                  ? 'bg-slate-50/90 dark:bg-slate-900/70 border-slate-200/70 dark:border-slate-800/80 text-slate-500 dark:text-slate-400'
+                                  : 'bg-white/95 dark:bg-slate-900/95 border-slate-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-100'
                               }`}
                             >
-                              {/* Subtle Duolingo top gloss crescent */}
-                              <span
-                                className={`pointer-events-none absolute top-2 inset-x-4 h-3 rounded-full ${
-                                  isCurrentTarget || isDone ? 'bg-white/25' : 'bg-slate-100/80 dark:bg-white/5'
-                                }`}
-                                aria-hidden="true"
-                              />
-
-                              <span
-                                className={`font-arabic font-bold leading-none select-none ${symbol.size}`}
-                                dir="rtl"
-                              >
-                                {symbol.text}
-                              </span>
-
-                              {/* Completed checkmark badge */}
-                              {isDone && (
-                                <span className="absolute -top-1 -right-1 w-7 h-7 rounded-full bg-amber-400 border-2 border-white dark:border-slate-900 text-amber-950 flex items-center justify-center shadow-xs">
-                                  <Check className="w-3.5 h-3.5 stroke-[3.5]" aria-hidden="true" />
-                                </span>
-                              )}
+                              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                                Урок {lessonGlobalIndex}
+                              </div>
+                              <div className={`text-[11.5px] font-bold leading-tight line-clamp-2 ${isUpcoming ? 'text-slate-600 dark:text-slate-300' : 'text-slate-800 dark:text-slate-100'}`}>
+                                {shortTitle}
+                              </div>
                             </button>
                           </div>
-
-                          {/* Stars row for completed lessons */}
-                          {isDone && (
-                            <div
-                              className="flex items-center justify-center gap-0.5 mt-1.5"
-                              aria-label={`Звёзды: ${stars} из 3`}
-                            >
-                              {[1, 2, 3].map((s) => (
-                                <Star
-                                  key={s}
-                                  className={`w-3.5 h-3.5 ${
-                                    s <= stars
-                                      ? 'fill-amber-400 text-amber-500'
-                                      : 'text-slate-300 dark:text-slate-700'
-                                  }`}
-                                />
-                              ))}
-                            </div>
-                          )}
-
-                          {/* Compact Lesson Caption */}
-                          <button
-                            type="button"
-                            onClick={() => onSelectLesson(lesson)}
-                            className="mt-1.5 px-3 py-1 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-apple-xs hover:border-emerald-400 dark:hover:border-emerald-600 transition-colors max-w-[175px] text-center cursor-pointer"
-                          >
-                            <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                              Урок {lessonGlobalIndex}
-                            </div>
-                            <div className="text-[11.5px] font-bold text-slate-800 dark:text-slate-100 leading-tight line-clamp-2">
-                              {shortTitle}
-                            </div>
-                          </button>
                         </div>
 
                         {/* Dotted Stepping-Stone Path Connector to Next Node */}

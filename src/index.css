@@ -73,7 +73,7 @@
   html {
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
@@ -82,7 +82,7 @@
     line-height: 1.5;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -268,21 +268,21 @@ html.scale-arabic-150 {
   zoom: var(--arabic-zoom, 1);
   font-feature-settings: "liga" 0, "dlig" 0;
   font-variant-ligatures: no-common-ligatures;
-  line-height: 1.95;
+  line-height: 2.05;
 }
 
 /* Custom Arabic typography styles */
 .font-arabic-calligraphy {
   font-family: 'Scheherazade New', 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif;
   direction: rtl;
-  line-height: 1.8;
+  line-height: 1.95;
   zoom: var(--arabic-zoom, 1);
 }
 
 .font-arabic-quran {
   font-family: 'Scheherazade New', 'Amiri Quran', 'Amiri', serif;
   direction: rtl;
-  line-height: 2.2;
+  line-height: 2.3;
   zoom: var(--arabic-zoom, 1);
 }
 
@@ -322,6 +322,23 @@ html.scale-arabic-150 {
 .animate-fadeIn {
   @media (prefers-reduced-motion: no-preference) {
     animation: fadeSlideUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes duoPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-duo-pop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: duoPopIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 }
 

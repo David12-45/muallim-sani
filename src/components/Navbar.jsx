@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import SettingsModal from './SettingsModal';
+import { storageService } from '../services/storage';
 import {
   Gamepad2,
   Moon,
@@ -7,22 +8,52 @@ import {
   Sparkles,
   LayoutGrid,
   BookOpen,
-  Settings
+  Settings,
+  Flame,
+  Zap
 } from 'lucide-react';
 
-export default function Navbar({ activeTab, setActiveTab, darkMode, setDarkMode }) {
+export default function Navbar({
+  activeTab,
+  setActiveTab,
+  darkMode,
+  setDarkMode,
+  onOpenDailyWorkout
+}) {
   const [xpPop, setXpPop] = useState(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [stats, setStats] = useState(() => {
+    const p = storageService.getProgress();
+    const q = storageService.getDailyQuestStatus();
+    return {
+      xp: p.xp || 0,
+      streak: p.streak || 1,
+      dailyDone: q.allDone || q.isWorkoutCompleted
+    };
+  });
 
   useEffect(() => {
-    const refresh = (e) => {
+    const syncStats = (e) => {
+      const p = storageService.getProgress();
+      const q = storageService.getDailyQuestStatus();
+      setStats({
+        xp: p.xp || 0,
+        streak: p.streak || 1,
+        dailyDone: q.allDone || q.isWorkoutCompleted
+      });
       if (e?.detail?.added) {
         setXpPop(`+${e.detail.added} XP`);
-        setTimeout(() => setXpPop(null), 1300);
+        setTimeout(() => setXpPop(null), 1400);
       }
     };
-    window.addEventListener('muallim-xp-updated', refresh);
-    return () => window.removeEventListener('muallim-xp-updated', refresh);
+    window.addEventListener('muallim-xp-updated', syncStats);
+    window.addEventListener('muallim-daily-quest-completed', syncStats);
+    window.addEventListener('muallim-daily-quest-updated', syncStats);
+    return () => {
+      window.removeEventListener('muallim-xp-updated', syncStats);
+      window.removeEventListener('muallim-daily-quest-completed', syncStats);
+      window.removeEventListener('muallim-daily-quest-updated', syncStats);
+    };
   }, []);
 
   const navItems = [
@@ -32,24 +63,32 @@ export default function Navbar({ activeTab, setActiveTab, darkMode, setDarkMode 
     { id: 'fatiha', label: 'Сура Аль-Фатиха', shortLabel: 'Фатиха', icon: Sparkles }
   ];
 
+  const handleOpenStreak = () => {
+    if (onOpenDailyWorkout) {
+      onOpenDailyWorkout();
+    } else {
+      window.dispatchEvent(new CustomEvent('muallim-open-daily-workout'));
+    }
+  };
+
   return (
     <>
-      {/* Top Manuscript Header Bar — safe-area aware for iPhone 11 notch */}
+      {/* Top Header Bar — safe-area aware for iOS notch */}
       <header className="sticky top-0 z-40 safe-top-header glass-header transition-colors">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between min-h-[3.75rem] sm:min-h-[4rem] py-2 gap-3">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between min-h-[3.75rem] sm:min-h-[4rem] py-2 gap-2 sm:gap-3">
             {/* Brand Emblem & Title */}
             <button
               type="button"
               onClick={() => setActiveTab('lessons')}
-              className="flex items-center gap-2.5 cursor-pointer group min-w-0 select-none text-left focus-visible:outline-2 focus-visible:outline-emerald-600 rounded-xl"
+              className="flex items-center gap-2 sm:gap-2.5 cursor-pointer group min-w-0 select-none text-left focus-visible:outline-2 focus-visible:outline-emerald-600 rounded-xl"
             >
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500 border-b-[3px] border-emerald-700 flex items-center justify-center text-white shadow-apple-xs shrink-0 transition-transform group-hover:scale-105 relative">
                 <span className="font-arabic text-xl sm:text-2xl font-bold leading-none">م</span>
                 <span className="absolute inset-0 rounded-xl ring-1 ring-inset ring-white/25 pointer-events-none" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <span className="font-brand font-extrabold text-sm sm:text-base text-slate-900 dark:text-white tracking-tight block truncate leading-tight">
+                <span className="font-brand font-extrabold text-[13px] sm:text-base text-slate-900 dark:text-white tracking-tight block truncate leading-tight">
                   Му'аллим Сани
                 </span>
                 <span className="hidden lg:block text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-tight">
@@ -85,30 +124,53 @@ export default function Navbar({ activeTab, setActiveTab, darkMode, setDarkMode 
               })}
             </nav>
 
-            {/* Right Controls: Theme Toggle & Settings */}
-            <div className="flex items-center gap-2 shrink-0 relative">
+            {/* Right Controls: Duolingo Streak & XP + Theme Toggle + Settings */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
               {xpPop && (
-                <span className="absolute -bottom-8 right-12 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold shadow-apple-md pointer-events-none animate-fadeIn border border-emerald-400/40">
+                <span className="absolute -bottom-8 left-2 px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-extrabold shadow-apple-md pointer-events-none animate-fadeIn border border-emerald-400/50 whitespace-nowrap z-50">
                   {xpPop}
                 </span>
               )}
+
+              {/* Streak & XP Pill (opens Daily Workout modal) */}
+              <button
+                type="button"
+                onClick={handleOpenStreak}
+                title="Ударный режим и ежедневная тренировка"
+                className="h-9 px-2.5 sm:px-3 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200/90 dark:border-slate-700 border-b-[3px] border-b-slate-300 dark:border-b-slate-950 hover:border-amber-400 dark:hover:border-amber-500/60 flex items-center gap-2 text-xs font-extrabold transition-all active:border-b-2 active:translate-y-[1px] shrink-0 cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400 tabular-nums">
+                  <Flame
+                    className={`w-4 h-4 shrink-0 ${
+                      stats.dailyDone ? 'text-amber-500 fill-amber-500' : 'text-amber-500 fill-amber-400/60'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>{stats.streak}</span>
+                </span>
+                <span className="w-px h-3.5 bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
+                <span className="inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  <Zap className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true" />
+                  <span>{stats.xp}</span>
+                </span>
+              </button>
 
               <button
                 type="button"
                 onClick={() => setDarkMode(!darkMode)}
                 aria-label={darkMode ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'}
-                className="h-9 px-3 rounded-xl bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-100 border-2 border-slate-200/90 dark:border-slate-700 border-b-[3px] border-b-slate-300 dark:border-b-slate-950 hover:border-emerald-400 dark:hover:border-emerald-500/60 flex items-center justify-center gap-1.5 text-xs font-bold transition-all active:border-b-2 active:translate-y-[1px] shrink-0 cursor-pointer"
+                className="h-9 w-9 sm:w-auto sm:px-3 rounded-xl bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-100 border-2 border-slate-200/90 dark:border-slate-700 border-b-[3px] border-b-slate-300 dark:border-b-slate-950 hover:border-emerald-400 dark:hover:border-emerald-500/60 flex items-center justify-center gap-1.5 text-xs font-bold transition-all active:border-b-2 active:translate-y-[1px] shrink-0 cursor-pointer"
                 title={darkMode ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'}
               >
                 {darkMode ? (
                   <>
-                    <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
-                    <span className="hidden sm:inline">Светлая</span>
+                    <Sun className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
+                    <span className="hidden lg:inline">Светлая</span>
                   </>
                 ) : (
                   <>
-                    <Moon className="w-3.5 h-3.5 text-slate-600 shrink-0" aria-hidden="true" />
-                    <span className="hidden sm:inline">Тёмная</span>
+                    <Moon className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-slate-600 shrink-0" aria-hidden="true" />
+                    <span className="hidden lg:inline">Тёмная</span>
                   </>
                 )}
               </button>

@@ -187,15 +187,27 @@ export const storageService = {
 
   setLessonStars(lessonId, stars) {
     const progress = this.getProgress();
+    const isNew = !progress.completedLessons[lessonId];
     const prevStars = progress.lessonStars[lessonId] || 0;
+    let addedXp = 0;
     if (stars > prevStars) {
       progress.lessonStars[lessonId] = stars;
-      progress.xp = (progress.xp || 0) + (stars - prevStars) * 20;
+      addedXp += (stars - prevStars) * 20;
+    }
+    if (isNew) {
+      addedXp += 10;
+    }
+    if (addedXp > 0) {
+      progress.xp = (progress.xp || 0) + addedXp;
     }
     progress.completedLessons[lessonId] = {
       completedAt: new Date().toISOString()
     };
-    return this.saveProgress(progress);
+    this.saveProgress(progress);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('muallim-xp-updated', { detail: { xp: progress.xp, added: addedXp } }));
+    }
+    return progress;
   },
 
   getLessonStars(lessonId) {
@@ -231,13 +243,18 @@ export const storageService = {
 
   saveQuizScore(lessonId, score, total) {
     const progress = this.getProgress();
+    const added = score * 10;
     progress.completedQuizzes[lessonId] = {
       score,
       total,
       date: new Date().toISOString()
     };
-    progress.xp = (progress.xp || 0) + score * 10;
-    return this.saveProgress(progress);
+    progress.xp = (progress.xp || 0) + added;
+    this.saveProgress(progress);
+    if (typeof window !== 'undefined' && added > 0) {
+      window.dispatchEvent(new CustomEvent('muallim-xp-updated', { detail: { xp: progress.xp, added } }));
+    }
+    return progress;
   },
 
   getPlayerRankInfo() {
