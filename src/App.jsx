@@ -163,29 +163,19 @@ export default function App() {
         onClose={() => setIsDailyWorkoutOpen(false)}
       />
 
-      {/* Manuscript Footer — тёмный изумруд с золотым орнаментом */}
-      <footer className="relative z-10 mt-auto overflow-hidden bg-gradient-to-b from-emerald-900 to-emerald-950 dark:from-[#0C1712] dark:to-[#081009] text-emerald-50 py-10 shadow-apple-lg">
-        <div className="absolute inset-0 hero-arabesque pointer-events-none opacity-[0.12]" aria-hidden="true" />
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-300/70 to-transparent" aria-hidden="true" />
-        <div className="relative max-w-4xl mx-auto px-4 space-y-3">
-          <div className="flex items-center justify-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-800 flex items-center justify-center text-white font-arabic text-lg font-bold shadow-apple-sm ring-1 ring-gold-300/50">
+      {/* Clean Minimal Footer */}
+      <footer className="relative z-10 mt-auto bg-white/80 dark:bg-slate-900/70 border-t border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 py-8">
+        <div className="max-w-4xl mx-auto px-4 text-center space-y-2.5">
+          <div className="flex items-center justify-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-emerald-500 border-b-2 border-emerald-700 flex items-center justify-center text-white font-arabic text-base font-bold">
               م
             </div>
-            <span className="font-brand font-bold text-sm text-white tracking-tight">
-              Му'аллим Сани <span className="text-gold-grad">•</span> Платформа арабского чтения
+            <span className="font-brand font-bold text-sm text-slate-900 dark:text-white tracking-tight">
+              Му'аллим Сани
             </span>
           </div>
-          <div className="flex items-center justify-center gap-2" aria-hidden="true">
-            <div className="ornament-line w-16" />
-            <div className="diamond" />
-            <div className="ornament-line w-16" />
-          </div>
-          <p className="leading-relaxed max-w-xl mx-auto pretty-copy text-emerald-100/70 text-xs">
+          <p className="leading-relaxed max-w-md mx-auto pretty-copy text-slate-500 dark:text-slate-400 text-xs">
             Классическая методика «Му'аллим Сани» Ахмадхади Максуди в современном интерактивном формате.
-          </p>
-          <p className="text-[11px] font-semibold text-gold-300/90">
-            58 уроков • 1596 озвученных слов и слогов • Студийные MP3 • Цветовой таджвид
           </p>
         </div>
       </footer>

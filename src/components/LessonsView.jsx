@@ -260,44 +260,42 @@ export default function LessonsView({ onSelectLesson }) {
 
   return (
     <div className="max-w-3xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-28 md:pb-16 space-y-6">
-      {/* 1. WELCOMING DUOLINGO-INSPIRED HERO BANNER */}
-      <section className="relative overflow-hidden rounded-3xl hero-mesh-gradient text-white p-6 sm:p-7 border-b-[5px] border-emerald-950/70 shadow-apple-lg">
-        <div className="absolute inset-0 hero-lattice pointer-events-none opacity-40" aria-hidden="true" />
-        <div className="absolute -right-4 -bottom-8 opacity-[0.06] pointer-events-none select-none" aria-hidden="true">
+      {/* 1. CLEAN BLENDED HERO CARD */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-white to-emerald-50/70 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/35 p-6 sm:p-7 border-2 border-slate-200/90 dark:border-slate-800 border-b-[5px] border-b-slate-300/80 dark:border-b-slate-950 shadow-apple-sm">
+        <div className="absolute -right-4 -bottom-8 opacity-[0.045] dark:opacity-[0.06] text-emerald-700 dark:text-emerald-300 pointer-events-none select-none" aria-hidden="true">
           <span className="font-arabic text-[170px] sm:text-[210px] font-bold leading-none">اقرأ</span>
         </div>
 
         <div className="relative z-10 space-y-5">
           <div className="space-y-3">
             <div className="inline-flex flex-wrap items-center gap-2 text-xs font-bold">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-amber-200 font-arabic text-sm tracking-normal">
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/90 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-arabic text-base leading-normal tracking-normal">
                 السَّلَامُ عَلَيْكُمْ
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/25 text-emerald-200">
-                <Flame className="w-3.5 h-3.5 text-amber-400 fill-amber-400" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" aria-hidden="true" />
                 {totalLessons} уроков
               </span>
-              <span className="text-emerald-300 text-[11px] font-semibold">• 100% озвучка MP3</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
               Ассаляму Алейкум!{' '}
-              <span className="text-amber-300">Добро пожаловать</span>
+              <span className="text-emerald-600 dark:text-emerald-400">Добро пожаловать</span>
             </h1>
 
-            <p className="text-xs sm:text-sm text-slate-200/95 leading-relaxed max-w-[54ch]">
-              Начните свой путь к уверенному чтению Священного Корана по методике «Му&apos;аллим Сани». Занимайтесь всего по 5 минут в день, слушайте живое произношение и шаг за шагом осваивайте правила таджвида.
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-[52ch]">
+              Учитесь читать Священный Коран шаг за шагом по методике «Му&apos;аллим Сани». Занимайтесь в удобном темпе, слушайте произношение и осваивайте правила таджвида.
             </p>
           </div>
 
-          {/* Chunky Duolingo Progress Bar */}
+          {/* Clean Duolingo Progress Bar */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-200">
+            <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
               <span>Пройдено {completedCount} из {totalLessons} уроков</span>
-              <span className="text-amber-300 tabular-nums">{percent}%</span>
+              <span className="text-emerald-600 dark:text-emerald-400 tabular-nums">{percent}%</span>
             </div>
             <div
-              className="w-full h-3.5 bg-black/30 rounded-full overflow-hidden p-0.5 border border-white/10"
+              className="w-full h-3.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-200/80 dark:border-slate-700"
               role="progressbar"
               aria-valuenow={percent}
               aria-valuemin={0}
@@ -305,7 +303,7 @@ export default function LessonsView({ onSelectLesson }) {
               aria-label={`Пройдено ${completedCount} из ${totalLessons} уроков`}
             >
               <div
-                className="h-full bg-gradient-to-r from-amber-300 via-amber-400 to-emerald-400 transition-all duration-500 rounded-full relative"
+                className="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all duration-500 rounded-full relative"
                 style={{ width: `${Math.max(percent, completedCount > 0 ? 5 : 2)}%` }}
               >
                 <div className="absolute inset-x-1 top-0.5 h-1 rounded-full bg-white/35" />
@@ -313,27 +311,27 @@ export default function LessonsView({ onSelectLesson }) {
             </div>
           </div>
 
-          {/* Tactile 3D Duolingo CTA */}
+          {/* Tactile 3D Duolingo Emerald CTA */}
           {nextUnfinishedLesson && (
             <button
               type="button"
               onClick={() => onSelectLesson(nextUnfinishedLesson)}
-              className="w-full inline-flex items-center justify-between gap-4 px-5 py-3.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 font-bold text-sm border-2 border-slate-200 border-b-[5px] border-b-slate-300 active:border-b-2 active:translate-y-[3px] transition-all group cursor-pointer"
+              className="w-full inline-flex items-center justify-between gap-4 px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm border-2 border-emerald-500 border-b-[5px] border-b-emerald-700 active:border-b-2 active:translate-y-[3px] transition-all group cursor-pointer"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500 border-b-[3px] border-emerald-700 text-white flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
                   <Play className="w-4 h-4 fill-current ml-0.5" aria-hidden="true" />
                 </div>
                 <div className="text-left min-w-0">
-                  <div className="text-[10px] uppercase font-extrabold text-emerald-700 tracking-wider">
+                  <div className="text-[10px] uppercase font-extrabold text-emerald-50/90 tracking-wider">
                     {completedCount === 0 ? 'Начать 1-й урок' : 'Продолжить путь'}
                   </div>
-                  <div className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+                  <div className="text-xs sm:text-sm font-extrabold text-white truncate">
                     {nextUnfinishedLesson.title}
                   </div>
                 </div>
               </div>
-              <ArrowRight className="w-5 h-5 text-emerald-600 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              <ArrowRight className="w-5 h-5 text-white shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </button>
           )}
         </div>

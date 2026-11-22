@@ -144,17 +144,25 @@
   }
 }
 
-/* Modern Minimalist Hero Surface */
+/* Cohesive Duolingo Emerald Hero Surface */
 .hero-mesh-gradient {
   isolation: isolate;
   background:
-    radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.18) 0%, transparent 45%),
-    radial-gradient(circle at 10% 90%, rgba(20, 184, 166, 0.16) 0%, transparent 50%),
-    radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.12) 0%, transparent 40%),
-    linear-gradient(145deg, #0f172a 0%, #111827 50%, #064e3b 100%);
+    radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 10% 90%, rgba(52, 211, 153, 0.22) 0%, transparent 50%),
+    linear-gradient(135deg, #10b981 0%, #059669 100%);
   box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.05),
-    0 20px 40px -12px rgba(15, 23, 42, 0.25);
+    0 1px 3px rgba(5, 150, 105, 0.12),
+    0 16px 32px -10px rgba(5, 150, 105, 0.25);
+}
+
+.dark .hero-mesh-gradient {
+  background:
+    radial-gradient(circle at 90% 10%, rgba(52, 211, 153, 0.14) 0%, transparent 45%),
+    linear-gradient(135deg, #059669 0%, #047857 100%);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.3),
+    0 16px 32px -10px rgba(0, 0, 0, 0.45);
 }
 
 .hero-lattice {

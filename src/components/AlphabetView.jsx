@@ -103,8 +103,7 @@ export default function AlphabetView() {
                 <BookOpen className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
                 Метод «Му'аллим Сани»
               </span>
-              <span className="text-emerald-200/90 font-medium">• 29 букв Алифбы</span>
-              <span className="text-amber-300 font-medium">• Студийные MP3</span>
+              <span className="text-emerald-100 font-medium">• 29 букв Алифбы</span>
             </div>
 
             <h1 className="heading-fluid font-black tracking-tight leading-tight">

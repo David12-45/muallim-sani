@@ -186,7 +186,7 @@ function LearnStep({ ids, onDone }) {
             className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/80 dark:hover:bg-emerald-900 text-emerald-800 dark:text-emerald-200 text-xs font-bold transition active:scale-95"
           >
             <Volume2 className="w-4 h-4" />
-            <span>Слушать студийный MP3</span>
+            <span>Прослушать букву</span>
           </button>
 
           <button
