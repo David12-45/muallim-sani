@@ -56,7 +56,7 @@
   html {
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
@@ -65,7 +65,7 @@
     line-height: 1.55;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     caret-color: var(--accent-primary);
@@ -248,20 +248,20 @@ html.scale-arabic-150 {
   zoom: var(--arabic-zoom, 1);
   font-feature-settings: "liga" 0, "dlig" 0;
   font-variant-ligatures: no-common-ligatures;
-  line-height: 1.95;
+  line-height: 2.05;
 }
 
 .font-arabic-calligraphy {
   font-family: 'Scheherazade New', 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif;
   direction: rtl;
-  line-height: 1.8;
+  line-height: 1.95;
   zoom: var(--arabic-zoom, 1);
 }
 
 .font-arabic-quran {
   font-family: 'Scheherazade New', 'Amiri Quran', 'Amiri', serif;
   direction: rtl;
-  line-height: 2.2;
+  line-height: 2.3;
   zoom: var(--arabic-zoom, 1);
 }
 

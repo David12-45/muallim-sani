@@ -137,7 +137,7 @@ export default function FatihaView({ embedded = false }) {
               className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 flex items-center gap-2 cursor-pointer pressable"
               title="Послушать слово ещё раз"
             >
-              <span className="font-arabic text-3xl font-bold text-emerald-800 dark:text-emerald-200" dir="rtl">
+              <span className="font-arabic text-3xl font-bold text-emerald-700 dark:text-emerald-300" dir="rtl">
                 {activeWord.arabic}
               </span>
               <Volume2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
@@ -224,7 +224,7 @@ export default function FatihaView({ embedded = false }) {
                     </button>
                   );
                 })}
-                <span className="font-arabic text-2xl sm:text-3xl text-amber-600 dark:text-amber-400 select-none px-1">
+                <span className="font-arabic text-2xl sm:text-3xl text-amber-500 dark:text-amber-400 select-none px-1">
                   ۝{verse.verseNumber}
                 </span>
               </div>

@@ -186,7 +186,7 @@ function LearnStep({ ids, onDone }) {
             className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/80 dark:hover:bg-emerald-900 text-emerald-800 dark:text-emerald-200 text-xs font-bold transition active:scale-95"
           >
             <Volume2 className="w-4 h-4" />
-            <span>Слушать студийный MP3</span>
+            <span>Прослушать букву</span>
           </button>
 
           <button
@@ -197,7 +197,7 @@ function LearnStep({ ids, onDone }) {
             className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900 text-amber-800 dark:text-amber-200 text-xs font-bold transition active:scale-95 border border-amber-200 dark:border-amber-800"
           >
             <Edit3 className="w-4 h-4" />
-            <span>Пропись ✍️</span>
+            <span>Пропись</span>
           </button>
         </div>
 
@@ -492,46 +492,48 @@ export default function AlphabetCourse({ onBack: externalOnBack, onCompleted }) 
 
   return (
     <div className="max-w-2xl mx-auto px-3 sm:px-4 py-4 sm:py-6 pb-28 md:pb-10 space-y-6">
-      {/* Top Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-teal-900 to-slate-900 text-white p-6 sm:p-7 shadow-xl shadow-emerald-950/20">
+      {/* Unified Duolingo Top Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-white to-emerald-50/70 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/35 p-6 sm:p-7 border-2 border-slate-200/90 dark:border-slate-800 border-b-[5px] border-b-slate-300/80 dark:border-b-slate-950 shadow-apple-sm">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             {externalOnBack && (
               <button
                 onClick={externalOnBack}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white mb-3 backdrop-blur-sm transition-colors active:scale-95"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-3 transition-colors active:scale-95 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Назад к урокам</span>
+                <span>Назад к тропе</span>
               </button>
             )}
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
-              Урок 1: Изучение арабского алфавита
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight text-slate-900 dark:text-white">
+              Урок 1: Арабский алфавит
             </h1>
-            <p className="text-emerald-100/90 text-xs sm:text-sm mt-1 leading-relaxed">
-              28 согласных букв, разделенных на <strong>7 удобных групп</strong> по сходству основы.
+            <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm mt-1 leading-relaxed">
+              28 согласных букв, разделённых на <strong>7 удобных групп</strong> по сходству формы.
             </p>
           </div>
 
-          <div className="shrink-0 p-3 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 text-center min-w-[90px]">
-            <div className="text-2xl font-black text-amber-300">
+          <div className="shrink-0 px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border-2 border-emerald-200/80 dark:border-emerald-800/70 text-center min-w-[96px]">
+            <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
               {learnedCount} / 28
             </div>
-            <div className="text-[10px] text-emerald-200 font-bold">Букв освоено</div>
+            <div className="text-[10px] text-emerald-700 dark:text-emerald-300 font-extrabold uppercase tracking-wider">Освоено</div>
           </div>
         </div>
 
-        {/* Progress Bar */}
-        <div className="mt-4 pt-3 border-t border-white/15">
-          <div className="flex justify-between text-[11px] font-bold text-emerald-200 mb-1.5">
+        {/* Chunky Duolingo Progress Bar */}
+        <div className="mt-5 pt-4 border-t border-slate-200/70 dark:border-slate-800">
+          <div className="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
             <span>Общий прогресс алфавита</span>
-            <span>{Math.round((learnedCount / 28) * 100)}%</span>
+            <span className="text-emerald-600 dark:text-emerald-400 tabular-nums">{Math.round((learnedCount / 28) * 100)}%</span>
           </div>
-          <div className="h-2.5 rounded-full bg-emerald-950/60 overflow-hidden border border-white/20">
+          <div className="h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden p-0.5 border border-slate-200/80 dark:border-slate-700">
             <div
-              className="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-500"
-              style={{ width: `${(learnedCount / 28) * 100}%` }}
-            />
+              className="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all duration-500 rounded-full relative"
+              style={{ width: `${Math.max((learnedCount / 28) * 100, learnedCount > 0 ? 5 : 2)}%` }}
+            >
+              <div className="absolute inset-x-1 top-0.5 h-1 rounded-full bg-white/35" />
+            </div>
           </div>
         </div>
       </div>
@@ -543,7 +545,7 @@ export default function AlphabetCourse({ onBack: externalOnBack, onCompleted }) 
             soundFx.playTap();
             setView({ mode: 'review' });
           }}
-          className="w-full p-4 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 text-slate-950 font-black text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-amber-500/20 active:scale-95 transition"
+          className="w-full p-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2.5 border-2 border-amber-400 border-b-4 border-b-amber-600 active:border-b-2 active:translate-y-[2px] transition-all cursor-pointer"
         >
           <Repeat className="w-5 h-5" />
           <span>Повторить буквы по системе Лейтнера ({dueIds.length})</span>
@@ -552,7 +554,7 @@ export default function AlphabetCourse({ onBack: externalOnBack, onCompleted }) 
 
       {/* 7 Groups Cards */}
       <div className="space-y-3">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-1">
+        <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-1">
           7 этапов освоения (от простых к сложным):
         </h2>
 
@@ -568,33 +570,31 @@ export default function AlphabetCourse({ onBack: externalOnBack, onCompleted }) 
                 soundFx.playTap();
                 setView({ mode: 'learn', group: g });
               }}
-              className={`w-full text-left p-4 sm:p-5 rounded-3xl border-2 transition-all flex items-center gap-4 active:scale-98 ${
+              className={`w-full text-left p-4 sm:p-5 rounded-3xl border-2 border-b-4 transition-all flex items-center gap-4 active:border-b-2 active:translate-y-[2px] cursor-pointer ${
                 isComplete
-                  ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-400 dark:border-emerald-800 shadow-sm'
+                  ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-400 dark:border-emerald-700 border-b-emerald-500'
                   : started
-                  ? 'bg-white dark:bg-slate-800 border-amber-300 dark:border-amber-800 shadow-md ring-1 ring-amber-400/20'
-                  : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-emerald-400 shadow-sm'
+                  ? 'bg-white dark:bg-slate-900 border-amber-300 dark:border-amber-700/70 border-b-amber-400'
+                  : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 border-b-slate-300 dark:border-b-slate-950 hover:border-emerald-300 dark:hover:border-emerald-700'
               }`}
             >
               <div
-                className={`w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center font-black text-sm shadow-sm ${
+                className={`w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center font-extrabold text-sm border-b-[3px] ${
                   isComplete
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                    ? 'bg-emerald-500 border-emerald-700 text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-950 text-slate-700 dark:text-slate-200'
                 }`}
               >
-                {isComplete ? <Check className="w-5 h-5" /> : gi + 1}
+                {isComplete ? <Check className="w-5 h-5 stroke-[3]" /> : gi + 1}
               </div>
 
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <p className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">
-                    {g.title}
-                  </p>
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">
+                  {g.title}
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
                   {isComplete
-                    ? '✓ Освоено 100%'
+                    ? 'Освоено на 100%'
                     : started
                     ? `Выучено ${learned} из ${g.ids.length}`
                     : 'Нажмите, чтобы начать изучение'}
