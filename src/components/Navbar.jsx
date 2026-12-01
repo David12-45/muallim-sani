@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import SettingsModal from './SettingsModal';
-import { storageService } from '../services/storage';
 import {
   Gamepad2,
   Moon,
@@ -8,52 +7,22 @@ import {
   BookMarked,
   LayoutGrid,
   BookOpen,
-  Settings,
-  Flame,
-  Zap
+  Settings
 } from 'lucide-react';
 
-export default function Navbar({
-  activeTab,
-  setActiveTab,
-  darkMode,
-  setDarkMode,
-  onOpenDailyWorkout
-}) {
+export default function Navbar({ activeTab, setActiveTab, darkMode, setDarkMode }) {
   const [xpPop, setXpPop] = useState(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [stats, setStats] = useState(() => {
-    const p = storageService.getProgress();
-    const q = storageService.getDailyQuestStatus();
-    return {
-      xp: p.xp || 0,
-      streak: p.streak || 1,
-      dailyDone: q.allDone || q.isWorkoutCompleted
-    };
-  });
 
   useEffect(() => {
-    const syncStats = (e) => {
-      const p = storageService.getProgress();
-      const q = storageService.getDailyQuestStatus();
-      setStats({
-        xp: p.xp || 0,
-        streak: p.streak || 1,
-        dailyDone: q.allDone || q.isWorkoutCompleted
-      });
+    const refresh = (e) => {
       if (e?.detail?.added) {
         setXpPop(`+${e.detail.added} XP`);
         setTimeout(() => setXpPop(null), 1400);
       }
     };
-    window.addEventListener('muallim-xp-updated', syncStats);
-    window.addEventListener('muallim-daily-quest-completed', syncStats);
-    window.addEventListener('muallim-daily-quest-updated', syncStats);
-    return () => {
-      window.removeEventListener('muallim-xp-updated', syncStats);
-      window.removeEventListener('muallim-daily-quest-completed', syncStats);
-      window.removeEventListener('muallim-daily-quest-updated', syncStats);
-    };
+    window.addEventListener('muallim-xp-updated', refresh);
+    return () => window.removeEventListener('muallim-xp-updated', refresh);
   }, []);
 
   const navItems = [
@@ -62,14 +31,6 @@ export default function Navbar({
     { id: 'trainer', label: 'Тренажёр', shortLabel: 'Игры', icon: Gamepad2 },
     { id: 'fatiha', label: 'Аль-Фатиха', shortLabel: 'Фатиха', icon: BookMarked }
   ];
-
-  const handleOpenStreak = () => {
-    if (onOpenDailyWorkout) {
-      onOpenDailyWorkout();
-    } else {
-      window.dispatchEvent(new CustomEvent('muallim-open-daily-workout'));
-    }
-  };
 
   return (
     <>
@@ -118,36 +79,13 @@ export default function Navbar({
               })}
             </nav>
 
-            {/* Right Controls: Duolingo Streak & XP + Theme Toggle + Settings */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
+            {/* Right Controls: Theme Toggle & Settings */}
+            <div className="flex items-center gap-2 shrink-0 relative">
               {xpPop && (
                 <span className="panel-enter absolute -bottom-9 right-12 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold tabular-nums pointer-events-none">
                   {xpPop}
                 </span>
               )}
-
-              {/* Streak & XP Pill (opens Daily Workout modal) */}
-              <button
-                type="button"
-                onClick={handleOpenStreak}
-                title="Ударный режим и ежедневная тренировка"
-                className="h-9 px-2.5 sm:px-3 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200/90 dark:border-slate-700 border-b-[3px] border-b-slate-300 dark:border-b-slate-950 hover:border-amber-400 dark:hover:border-amber-500/60 flex items-center gap-2 text-xs font-extrabold transition-all active:border-b-2 active:translate-y-[1px] shrink-0 cursor-pointer"
-              >
-                <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400 tabular-nums">
-                  <Flame
-                    className={`w-4 h-4 shrink-0 ${
-                      stats.dailyDone ? 'text-amber-500 fill-amber-500' : 'text-amber-500 fill-amber-400/60'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span>{stats.streak}</span>
-                </span>
-                <span className="w-px h-3.5 bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
-                <span className="inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 tabular-nums">
-                  <Zap className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true" />
-                  <span>{stats.xp}</span>
-                </span>
-              </button>
 
               <button
                 type="button"
@@ -158,8 +96,8 @@ export default function Navbar({
               >
                 {darkMode ? (
                   <>
-                    <Sun className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
-                    <span className="hidden lg:inline">Светлая</span>
+                    <Sun className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+                    <span>Светлая</span>
                   </>
                 ) : (
                   <>
@@ -176,7 +114,7 @@ export default function Navbar({
                 className="min-h-[44px] min-w-[44px] md:min-h-[38px] md:min-w-[38px] p-2 rounded-xl bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 flex items-center justify-center shrink-0 cursor-pointer pressable"
                 title="Размер шрифта и настройки"
               >
-                <Settings className="w-4 h-4 text-slate-600 dark:text-slate-300" aria-hidden="true" />
+                <Settings className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -192,12 +130,12 @@ export default function Navbar({
         />
       )}
 
-      {/* Floating Mobile Bottom Dock (< md) — High-Contrast Tactile Duolingo Style */}
+      {/* Floating Mobile Bottom Dock (< md) */}
       <nav
         aria-label="Мобильная навигация"
         className="md:hidden fixed safe-bottom-dock left-4 right-4 z-50 max-w-md mx-auto glass-dock rounded-2xl p-1.5"
       >
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-4 gap-1">
           {navItems.map(item => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;

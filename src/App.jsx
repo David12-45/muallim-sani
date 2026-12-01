@@ -1,23 +1,13 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import LessonsView from './components/LessonsView';
+import LessonDetail from './components/LessonDetail';
+import AlphabetView from './components/AlphabetView';
+import FatihaView from './components/FatihaView';
+import QuizView from './components/QuizView';
+import DailyWorkoutModal from './components/DailyWorkoutModal';
 import { ALL_LESSONS } from './data/book';
 import { storageService } from './services/storage';
-
-const LessonDetail = lazy(() => import('./components/LessonDetail'));
-const AlphabetView = lazy(() => import('./components/AlphabetView'));
-const FatihaView = lazy(() => import('./components/FatihaView'));
-const QuizView = lazy(() => import('./components/QuizView'));
-const DailyWorkoutModal = lazy(() => import('./components/DailyWorkoutModal'));
-
-function ViewFallback() {
-  return (
-    <div className="max-w-3xl mx-auto px-4 py-16 flex flex-col items-center justify-center gap-3 text-slate-400 dark:text-slate-500">
-      <div className="w-9 h-9 rounded-full border-[3px] border-slate-200 dark:border-slate-800 border-t-emerald-500 animate-spin" />
-      <span className="text-xs font-semibold">Загрузка раздела...</span>
-    </div>
-  );
-}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('lessons'); // 'lessons' | 'alphabet' | 'trainer' | 'fatiha'
@@ -130,47 +120,41 @@ export default function App() {
         onOpenDailyWorkout={() => setIsDailyWorkoutOpen(true)}
       />
 
-      {/* Main Content Area with Tab-Level Code Splitting */}
+      {/* Main Content Area */}
       <main className="relative z-10 flex-1">
-        <Suspense fallback={<ViewFallback />}>
-          {selectedLesson ? (
-            <LessonDetail
-              lesson={selectedLesson}
-              onBack={handleBackToLessons}
-              onPrevLesson={handlePrevLesson}
-              onNextLesson={handleNextLesson}
-              hasPrev={hasPrev}
-              hasNext={hasNext}
-            />
-          ) : (
-            <>
-              {activeTab === 'lessons' && (
-                <LessonsView
-                  onSelectLesson={handleSelectLesson}
-                  onOpenArcade={() => {
-                    setActiveTab('trainer');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  onOpenDailyWorkout={() => setIsDailyWorkoutOpen(true)}
-                />
-              )}
-              {activeTab === 'alphabet' && <AlphabetView />}
-              {activeTab === 'trainer' && <QuizView />}
-              {activeTab === 'fatiha' && <FatihaView />}
-            </>
-          )}
-        </Suspense>
+        {selectedLesson ? (
+          <LessonDetail
+            lesson={selectedLesson}
+            onBack={handleBackToLessons}
+            onPrevLesson={handlePrevLesson}
+            onNextLesson={handleNextLesson}
+            hasPrev={hasPrev}
+            hasNext={hasNext}
+          />
+        ) : (
+          <>
+            {activeTab === 'lessons' && (
+              <LessonsView
+                onSelectLesson={handleSelectLesson}
+                onOpenArcade={() => {
+                  setActiveTab('trainer');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onOpenDailyWorkout={() => setIsDailyWorkoutOpen(true)}
+              />
+            )}
+            {activeTab === 'alphabet' && <AlphabetView />}
+            {activeTab === 'trainer' && <QuizView />}
+            {activeTab === 'fatiha' && <FatihaView />}
+          </>
+        )}
       </main>
 
       {/* Daily Workout & Streak Modal */}
-      {isDailyWorkoutOpen && (
-        <Suspense fallback={null}>
-          <DailyWorkoutModal
-            isOpen={isDailyWorkoutOpen}
-            onClose={() => setIsDailyWorkoutOpen(false)}
-          />
-        </Suspense>
-      )}
+      <DailyWorkoutModal
+        isOpen={isDailyWorkoutOpen}
+        onClose={() => setIsDailyWorkoutOpen(false)}
+      />
 
       {/* Quiet Editorial Footer */}
       <footer className="mt-16 border-t border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-[#101613] py-8 text-xs text-slate-600 dark:text-slate-400">

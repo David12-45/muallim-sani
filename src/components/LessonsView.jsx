@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { MODULES, ALL_LESSONS } from '../data/book';
 import { storageService } from '../services/storage';
 import { audioService } from '../services/audio';
@@ -11,11 +11,7 @@ import {
   X,
   Volume2,
   ChevronDown,
-  ChevronUp,
-  Trophy,
-  Flame,
-  Lock,
-  Target
+  ChevronUp
 } from 'lucide-react';
 
 const MODULE_SHORT_TITLES = {
@@ -95,25 +91,12 @@ const SEVEN_CORE_SIGNS = [
   }
 ];
 
-export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
+export default function LessonsView({ onSelectLesson }) {
   const [selectedModuleId, setSelectedModuleId] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [showCheatSheet, setShowCheatSheet] = useState(false);
+  const [showCheatSheet, setShowCheatSheet] = useState(true);
   const [activeSignId, setActiveSignId] = useState(null);
-  const [dailyQuest, setDailyQuest] = useState(() => storageService.getDailyQuestStatus());
   const moduleScrollRef = useRef(null);
-
-  useEffect(() => {
-    const sync = () => setDailyQuest(storageService.getDailyQuestStatus());
-    window.addEventListener('muallim-daily-quest-updated', sync);
-    window.addEventListener('muallim-daily-quest-completed', sync);
-    window.addEventListener('muallim-xp-updated', sync);
-    return () => {
-      window.removeEventListener('muallim-daily-quest-updated', sync);
-      window.removeEventListener('muallim-daily-quest-completed', sync);
-      window.removeEventListener('muallim-xp-updated', sync);
-    };
-  }, []);
 
   const progress = storageService.getProgress();
   const totalLessons = ALL_LESSONS.length;
@@ -122,14 +105,6 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
 
   const nextUnfinishedLesson =
     ALL_LESSONS.find(l => !progress.completedLessons[l.id]) || ALL_LESSONS[0];
-  const nextUnfinishedIdx = ALL_LESSONS.findIndex(l => l.id === nextUnfinishedLesson?.id);
-
-  // Daily Goal ring progress: 2 tasks (5 words listened + daily workout) -> 0..100%
-  const wordsPct = Math.min(1, (dailyQuest.wordsListenedToday || 0) / (dailyQuest.wordsTarget || 5));
-  const dailyRingPct = Math.round(((wordsPct * 0.5) + (dailyQuest.isWorkoutCompleted ? 0.5 : 0)) * 100);
-  const ringRadius = 18;
-  const ringCircumference = 2 * Math.PI * ringRadius;
-  const ringDashOffset = ringCircumference * (1 - dailyRingPct / 100);
 
   const filteredModules = useMemo(() => {
     let mods = MODULES;
@@ -167,14 +142,6 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
     audioService.speakArabic(sign.audio, () => {
       setActiveSignId(prev => (prev === sign.id ? null : prev));
     });
-  };
-
-  const handleOpenDaily = () => {
-    if (onOpenDailyWorkout) {
-      onOpenDailyWorkout();
-    } else {
-      window.dispatchEvent(new CustomEvent('muallim-open-daily-workout'));
-    }
   };
 
   return (
@@ -245,58 +212,6 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
                 1596 слов и 30 букв
               </div>
             </div>
-
-            {/* Interactive Daily Goal Ring Widget */}
-            <button
-              type="button"
-              onClick={handleOpenDaily}
-              className="sm:col-span-5 p-3 rounded-2xl bg-white dark:bg-slate-800/90 hover:bg-amber-50/40 dark:hover:bg-slate-800 border-2 border-slate-200/90 dark:border-slate-700 hover:border-amber-300 dark:hover:border-amber-500/50 flex items-center gap-3 text-left transition-all active:scale-[0.98] cursor-pointer group"
-            >
-              <div className="relative w-11 h-11 shrink-0 flex items-center justify-center">
-                <svg className="w-11 h-11 -rotate-90" viewBox="0 0 44 44" aria-hidden="true">
-                  <circle
-                    cx="22"
-                    cy="22"
-                    r={ringRadius}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="4.5"
-                    className="text-slate-200 dark:text-slate-700"
-                  />
-                  <circle
-                    cx="22"
-                    cy="22"
-                    r={ringRadius}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="4.5"
-                    strokeLinecap="round"
-                    strokeDasharray={ringCircumference}
-                    strokeDashoffset={ringDashOffset}
-                    className={`transition-all duration-500 ${
-                      dailyQuest.allDone ? 'text-emerald-500' : 'text-amber-500'
-                    }`}
-                  />
-                </svg>
-                <Target className={`w-4 h-4 absolute ${dailyQuest.allDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'}`} aria-hidden="true" />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-400">
-                  Цель дня
-                </div>
-                <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                  {dailyQuest.allDone
-                    ? 'Выполнена!'
-                    : dailyQuest.isWorkoutCompleted
-                    ? `${Math.min(dailyQuest.wordsListenedToday, dailyQuest.wordsTarget)}/${dailyQuest.wordsTarget} слов`
-                    : 'Разминка 1 мин'}
-                </div>
-                <div className="text-[10.5px] font-semibold text-emerald-600 dark:text-emerald-400 group-hover:underline">
-                  {dailyQuest.allDone ? 'Открыть серию' : 'Начать →'}
-                </div>
-              </div>
-            </button>
           </div>
         </div>
       </section>
@@ -470,7 +385,6 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
       ) : (
         <div className="space-y-12">
           {filteredModules.map((module) => {
-            const theme = UNIT_THEMES[module.id] || UNIT_THEMES.m1;
             const moduleCompleted = module.lessons.filter(l => progress.completedLessons[l.id]).length;
             const isAllDone = moduleCompleted === module.lessons.length && module.lessons.length > 0;
 
@@ -501,17 +415,7 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
                     const isDone = !!progress.completedLessons[lesson.id];
                     const stars = storageService.getLessonStars(lesson.id);
                     const isCurrentTarget = nextUnfinishedLesson?.id === lesson.id;
-                    const lessonGlobalIdx = ALL_LESSONS.findIndex(l => l.id === lesson.id);
-                    const lessonGlobalIndex = lessonGlobalIdx + 1;
-                    const isUpcoming = !isDone && !isCurrentTarget && lessonGlobalIdx > nextUnfinishedIdx;
-                    const offsetX = module.lessons.length === 1 ? 0 : PATH_OFFSETS[idx % PATH_OFFSETS.length];
-                    const nextOffsetX =
-                      idx < module.lessons.length - 1
-                        ? PATH_OFFSETS[(idx + 1) % PATH_OFFSETS.length]
-                        : 0;
-                    const symbol = getLessonNodeSymbol(lesson);
-                    const shortTitle = lesson.title.replace(/^Урок\s+\d+:\s*/, '');
-                    const showOrnament = module.lessons.length >= 4 && idx % 4 === 2;
+                    const lessonGlobalIndex = ALL_LESSONS.findIndex(l => l.id === lesson.id) + 1;
 
                     return (
                       <button
@@ -565,6 +469,7 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
                               {lesson.titleAr || 'قرآن'}
                             </span>
                           )}
+                        </div>
 
                         {/* Lesson Title & Status */}
                         <div className="flex-1 flex flex-col justify-between gap-3">
@@ -591,39 +496,9 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
                             <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors duration-150" aria-hidden="true" />
                           </div>
                         </div>
-
-                        {/* Dotted Stepping-Stone Path Connector to Next Node */}
-                        {idx < module.lessons.length - 1 && (
-                          <div className="relative h-8 w-full flex flex-col items-center justify-center gap-1.5 pointer-events-none my-0.5" aria-hidden="true">
-                            <span
-                              className={`w-2 h-2 rounded-full ${isDone ? theme.dot : 'bg-slate-300/80 dark:bg-slate-700'}`}
-                              style={{ transform: `translateX(${Math.round(offsetX + (nextOffsetX - offsetX) * 0.35)}px)` }}
-                            />
-                            <span
-                              className={`w-2 h-2 rounded-full ${isDone ? theme.dot : 'bg-slate-300/80 dark:bg-slate-700'}`}
-                              style={{ transform: `translateX(${Math.round(offsetX + (nextOffsetX - offsetX) * 0.7)}px)` }}
-                            />
-                          </div>
-                        )}
-                      </React.Fragment>
+                      </button>
                     );
                   })}
-
-                  {/* Unit Finish Trophy Milestone */}
-                  <div className="mt-6 flex flex-col items-center">
-                    <div
-                      className={`w-16 h-16 rounded-2xl flex items-center justify-center border-2 border-b-[5px] transition-all ${
-                        isAllDone
-                          ? 'bg-amber-400 border-amber-500 border-b-amber-600 text-amber-950 shadow-apple-md'
-                          : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 border-b-slate-300 dark:border-b-slate-950 text-slate-400 dark:text-slate-600'
-                      }`}
-                    >
-                      <Trophy className="w-7 h-7" aria-hidden="true" />
-                    </div>
-                    <span className="mt-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                      {isAllDone ? `Глава ${module.number} освоена!` : `Финиш главы ${module.number}`}
-                    </span>
-                  </div>
                 </div>
               </section>
             );
