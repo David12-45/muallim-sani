@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 *.zip
+promo/
+.agent/
+.agents/
+design-system/
+skills-lock.json
 
 # Editor directories and files
 .vscode/*

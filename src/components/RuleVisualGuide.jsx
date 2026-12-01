@@ -11,10 +11,10 @@ function ClickableExample({ arabic, label, sub, highlight = false }) {
     <button
       type="button"
       onClick={() => audioService.speakArabic(clean)}
-      className={`px-4 py-3 rounded-2xl border text-center interactive-lift cursor-pointer flex flex-col items-center justify-center min-w-[96px] group ${
+      className={`px-4 py-3 rounded-xl border text-center pressable cursor-pointer flex flex-col items-center justify-center min-w-[96px] group ${
         highlight
-          ? 'bg-emerald-50/90 dark:bg-emerald-950/60 border-emerald-400/90 dark:border-emerald-700 shadow-xs'
-          : 'bg-[#FAF8F3] dark:bg-slate-900 border-stone-200/90 dark:border-slate-700 hover:border-emerald-400'
+          ? 'bg-emerald-50/90 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700'
+          : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-emerald-500'
       }`}
       title="Нажмите, чтобы послушать"
     >
@@ -177,7 +177,7 @@ const GUIDE_CONFIGS = {
   },
   qamariyya: {
     badge: 'Лунные буквы',
-    title: '🌙 В артикле «Аль-» буква «Л» ЧИТАЕТСЯ чётко',
+    title: 'В артикле «Аль-» буква «Л» читается чётко',
     summary: 'Как ночью на небе ясно видна Луна, так и здесь отчётливо слышна буква Лям (لْ) перед лунными буквами.',
     tip: 'Простая проверка глазами: над буквой Лям стоит сукун (اَلْ), а на следующей букве НЕТ ташдида.',
     items: [
@@ -187,7 +187,7 @@ const GUIDE_CONFIGS = {
   },
   shamsiyya: {
     badge: 'Солнечные буквы',
-    title: '☀️ В артикле «Аль-» буква «Л» НЕ ЧИТАЕТСЯ',
+    title: 'В артикле «Аль-» буква «Л» не читается',
     summary: 'Днём Солнце затмевает звёзды — так и здесь солнечная буква «поглощает» букву Лям (ل) и сама удваивается.',
     tip: 'Безошибочная подсказка: если на следующей букве после «Аль» стоит ташдид ( ّ ) — пропускайте «Л» и удваивайте следующую букву!',
     items: [
@@ -274,21 +274,17 @@ export default function RuleVisualGuide({ lessonId }) {
   const guide = GUIDE_CONFIGS[key];
 
   return (
-    <div className="relative overflow-hidden surface-card rounded-[1.75rem] border-amber-300/80 dark:border-amber-700/50 p-5 sm:p-6 space-y-4">
-      <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-400 via-amber-500 to-emerald-500" aria-hidden="true" />
-      {/* Header */}
+    <section className="surface-card rounded-2xl p-5 sm:p-6 space-y-5">
+      {/* Clean Header — zero kicker eyebrows, zero top accent bars */}
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-2xl squircle bg-amber-100/80 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300/70 dark:border-amber-700/60 flex items-center justify-center shrink-0">
-          <Lightbulb className="w-5 h-5" aria-hidden="true" />
+        <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70 flex items-center justify-center shrink-0 mt-0.5">
+          <Lightbulb className="w-4 h-4" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
-          <span className="inline-block text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/25 text-amber-800 dark:text-amber-200 mb-1">
-            {guide.badge} • Понятно за 10 секунд
-          </span>
-          <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-snug">
+          <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug">
             {guide.title}
           </h3>
-          <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1 leading-relaxed pretty-copy">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 leading-relaxed max-w-[65ch] pretty-copy">
             {guide.summary}
           </p>
         </div>
@@ -300,12 +296,12 @@ export default function RuleVisualGuide({ lessonId }) {
           {guide.pairs.map((pair, idx) => (
             <div
               key={idx}
-              className="p-3 rounded-2xl bg-white/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-center gap-3 sm:gap-5"
+              className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-center gap-3 sm:gap-5"
             >
               <ClickableExample {...pair.left} />
-              <div className="flex flex-col items-center text-amber-600 dark:text-amber-400 shrink-0">
-                <ArrowLeftRight className="w-4 h-4" />
-                <span className="text-[10px] font-extrabold uppercase tracking-wide mt-0.5">Сравни</span>
+              <div className="flex flex-col items-center text-slate-500 dark:text-slate-400 shrink-0">
+                <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
+                <span className="text-[11px] font-bold mt-0.5">Сравни</span>
               </div>
               <ClickableExample {...pair.right} />
             </div>
@@ -322,13 +318,16 @@ export default function RuleVisualGuide({ lessonId }) {
         </div>
       )}
 
-      {/* Memory lifehack footer */}
+      {/* Memory tip footer (no emoji!) */}
       {guide.tip && (
-        <div className="p-3 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-xs sm:text-sm text-emerald-950 dark:text-emerald-200 leading-relaxed">
-          <strong className="font-black text-emerald-700 dark:text-emerald-300">💡 Запомнить легко: </strong>
-          {guide.tip}
+        <div className="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-200/80 dark:border-emerald-800/60 text-xs sm:text-sm text-emerald-950 dark:text-emerald-200 leading-relaxed flex items-start gap-2.5">
+          <Lightbulb className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="pretty-copy">
+            <strong className="font-bold text-emerald-800 dark:text-emerald-300">Как запомнить: </strong>
+            {guide.tip}
+          </p>
         </div>
       )}
-    </div>
+    </section>
   );
 }

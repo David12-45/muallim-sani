@@ -204,28 +204,25 @@ export default function LessonDetail({ lesson, onBack, onPrevLesson, onNextLesso
 
           <button
             onClick={() => setHighlightTajweed(!highlightTajweed)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border shrink-0 transition-all active:scale-95 ${
+            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border shrink-0 cursor-pointer pressable ${
               highlightTajweed
-                ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200 border-purple-300 dark:border-purple-700 shadow-xs'
+                ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700'
                 : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800'
             }`}
           >
-            <Palette className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+            <Palette className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
             <span>{highlightTajweed ? 'Цвета правил' : 'Без цветов'}</span>
           </button>
         </div>
       </div>
 
       {/* 2. LESSON HERO SHOWCASE CARD */}
-      <div className="relative overflow-hidden surface-card rounded-[1.75rem] p-5 sm:p-7 space-y-4">
-        {/* Top Accent Strip */}
-        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-400" aria-hidden="true" />
-
+      <div className="surface-card rounded-2xl p-5 sm:p-7 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-3">
               {lesson.letter && (
-                <div className="w-12 h-12 rounded-2xl squircle bg-gradient-to-br from-emerald-700 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-900/20 ring-1 ring-amber-300/40 shrink-0">
+                <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
                   <span className="font-arabic text-3xl font-bold leading-none">{lesson.letter}</span>
                 </div>
               )}
@@ -320,47 +317,50 @@ export default function LessonDetail({ lesson, onBack, onPrevLesson, onNextLesso
 
       {/* 3. THREE STAGE INTERACTIVE TABS (Read / Puzzle / Exam) */}
       {lesson.type !== 'fatiha' && (
-        <div className="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-inner">
+        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
           <button
+            type="button"
             onClick={() => setLessonTab('read')}
-            className={`py-3 px-2 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`min-h-[44px] py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer pressable ${
               lessonTab === 'read'
-                ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-md'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-slate-200 dark:border-slate-700'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
             }`}
           >
-            <BookOpen className="w-4 h-4 shrink-0" />
-            <span className="truncate">1. Чтение ⭐</span>
+            <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">1. Чтение</span>
           </button>
 
           <button
+            type="button"
             onClick={() => {
               stopRowPlayback();
               setLessonTab('puzzle');
             }}
-            className={`py-3 px-2 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`min-h-[44px] py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer pressable ${
               lessonTab === 'puzzle'
-                ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-md'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-slate-200 dark:border-slate-700'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
             }`}
           >
-            <Puzzle className="w-4 h-4 shrink-0" />
-            <span className="truncate">2. Собери ⭐⭐</span>
+            <Puzzle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">2. Собери слово</span>
           </button>
 
           <button
+            type="button"
             onClick={() => {
               stopRowPlayback();
               setLessonTab('exam');
             }}
-            className={`py-3 px-2 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`min-h-[44px] py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer pressable ${
               lessonTab === 'exam'
-                ? 'bg-white dark:bg-slate-800 text-amber-600 dark:text-amber-400 shadow-md'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
             }`}
           >
-            <Award className="w-4 h-4 shrink-0" />
-            <span className="truncate">3. Экзамен ⭐⭐⭐</span>
+            <Award className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">3. Экзамен</span>
           </button>
         </div>
       )}
@@ -603,15 +603,16 @@ export default function LessonDetail({ lesson, onBack, onPrevLesson, onNextLesso
                   Прочитали слова? Закрепите на практике в интерактивной сборке слов!
                 </p>
                 <button
+                  type="button"
                   onClick={() => {
                     stopRowPlayback();
                     setLessonTab('puzzle');
                     window.scrollTo({ top: 150, behavior: 'smooth' });
                   }}
-                  className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 active:scale-95 transition-all cursor-pointer"
+                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer pressable"
                 >
-                  <Puzzle className="w-4 h-4 text-amber-300" />
-                  <span>Этап 2: Собери слово ⭐⭐ →</span>
+                  <Puzzle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Перейти к сборке слов</span>
                 </button>
               </div>
             </div>
@@ -634,16 +635,17 @@ export default function LessonDetail({ lesson, onBack, onPrevLesson, onNextLesso
 
           {!isCompleted ? (
             <button
+              type="button"
               onClick={() => handleAwardStars(Math.max(stars, 1))}
-              className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-black shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer pressable"
             >
-              <CheckCircle2 className="w-4 h-4 text-amber-300" />
-              <span>Завершить урок (+30 XP)</span>
+              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Отметить урок пройденным</span>
             </button>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800 text-xs sm:text-sm font-black">
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Пройдено ({stars} ⭐)</span>
+            <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm font-bold tabular-nums">
+              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+              <span>Урок пройден ({stars} из 3)</span>
             </span>
           )}
         </div>

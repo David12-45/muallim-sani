@@ -1,49 +1,48 @@
 /** @type {import('tailwindcss').Config} */
 
-// Дизайн-система «Изумрудная ночь / пергамент».
-// Нейтральная шкала slate перекрашена в тёплые чернильно-зелёные оттенки,
-// emerald — в глубокий изумруд, amber — в античное золото.
+// Дизайн-система «Казанский учебник / Тихая мастерская»
+// Сформирована по Impeccable, Anthropic Frontend Design, Taste Skill и Emil Kowalski
 const ink = {
-  50:  '#F5F3EC',
-  100: '#EBE8DD',
-  200: '#D6D2C2',
-  300: '#B4B0A0',
-  400: '#8C8A7D',
-  500: '#6B6B60',
-  600: '#52534B',
-  700: '#3D403A',
-  800: '#292C27',
-  900: '#1B1E1B',
-  950: '#0F1210',
+  50:  '#F9F8F4',
+  100: '#F1EFE8',
+  200: '#E2DFD5',
+  300: '#CBC7BA',
+  400: '#9B988C',
+  500: '#6F726B',
+  600: '#4B554F',
+  700: '#333B36',
+  800: '#1F2622',
+  900: '#141916',
+  950: '#0C110F',
 };
 
 const emerald = {
-  50:  '#EDF7F1',
-  100: '#D6EFE3',
-  200: '#AADFCD',
-  300: '#71C8AC',
-  400: '#3BAD8B',
-  500: '#178F6F',
-  600: '#0F7359',
-  700: '#0E5C48',
-  800: '#0E4A3B',
-  850: '#0B3D31',
-  900: '#0C322A',
-  950: '#06231D',
+  50:  '#EEF6F2',
+  100: '#D6EAE1',
+  200: '#AED5C4',
+  300: '#76B89E',
+  400: '#3D9A78',
+  500: '#197D5E',
+  600: '#0E634D',
+  700: '#0B503E',
+  800: '#0A4032',
+  850: '#083429',
+  900: '#072A21',
+  950: '#041C16',
 };
 
-const gold = {
-  50:  '#FBF7EA',
-  100: '#F5ECCF',
-  200: '#EBD9A0',
-  300: '#E0C274',
-  400: '#D4AB52',
-  500: '#C79538',
-  600: '#A87A28',
-  700: '#855E1F',
-  800: '#684817',
-  900: '#4E3611',
-  950: '#33230B',
+const brass = {
+  50:  '#FBF6EB',
+  100: '#F4E8CD',
+  200: '#E8CF99',
+  300: '#D9B262',
+  400: '#C89635',
+  500: '#B87D1E',
+  600: '#986316',
+  700: '#784C13',
+  800: '#5E3B11',
+  900: '#492E0F',
+  950: '#2E1C08',
 };
 
 export default {
@@ -55,35 +54,25 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        arabic: ['"Scheherazade New"', '"Noto Naskh Arabic"', '"Amiri"', 'Traditional Arabic', 'Tahoma', 'serif'],
+        arabic: ['"Scheherazade New"', '"Noto Naskh Arabic"', '"Amiri"', 'Traditional Arabic', 'serif'],
         quran: ['"Scheherazade New"', '"Amiri Quran"', '"Amiri"', 'serif'],
-        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
-        display: ['"Unbounded"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-      },
-      fontSize: {
-        'fluid-sm': 'clamp(0.82rem, 0.78rem + 0.2vw, 0.92rem)',
-        'fluid-lg': 'clamp(1.05rem, 0.95rem + 0.5vw, 1.25rem)',
-        'fluid-xl': 'clamp(1.3rem, 1.05rem + 1.2vw, 1.85rem)',
-        'fluid-2xl': 'clamp(1.6rem, 1.2rem + 2vw, 2.5rem)',
+        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+        display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
       },
       colors: {
         slate: ink,
+        stone: ink,
         emerald,
-        gold,
-        amber: gold,
+        amber: brass,
+        gold: brass,
         ink,
       },
-      letterSpacing: {
-        kicker: '0.14em',
-      },
-      boxShadow: {
-        'glow-gold': '0 0 0 1px rgba(212,171,82,0.35), 0 8px 30px -6px rgba(199,149,56,0.35)',
-        'lift': '0 1px 2px rgba(15,18,16,0.05), 0 12px 32px -8px rgba(15,18,16,0.14)',
-      },
       transitionTimingFunction: {
-        'out-soft': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'emil-out': 'cubic-bezier(0.23, 1, 0.32, 1)',
+        'emil-in-out': 'cubic-bezier(0.77, 0, 0.175, 1)',
+        'emil-drawer': 'cubic-bezier(0.32, 0.72, 0, 1)',
       },
     },
   },
   plugins: [],
-}
+};

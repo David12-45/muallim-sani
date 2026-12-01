@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "tts:collect": "node scripts/collect_tts_texts.mjs",
-    "tts:generate": "python scripts/generate_tts.py"
+    "tts:generate": "python scripts/generate_tts.py",
+    "reels:generate": "python scripts/generate_quiz_reels.py"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",
