@@ -1,7 +1,7 @@
 // Service Worker для Му'аллим Сани: полная оффлайн работа и кеширование аудио
-const STATIC_CACHE = 'muallim-static-v7';
+const STATIC_CACHE = 'muallim-static-v8';
 const AUDIO_CACHE = 'muallim-audio-v1';
-const FONT_CACHE = 'muallim-fonts-v1';
+const FONT_CACHE = 'muallim-fonts-v2';
 
 const STATIC_ASSETS = [
   '/',

@@ -1,13 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
 import LessonsView from './components/LessonsView';
-import LessonDetail from './components/LessonDetail';
-import AlphabetView from './components/AlphabetView';
-import FatihaView from './components/FatihaView';
-import QuizView from './components/QuizView';
-import DailyWorkoutModal from './components/DailyWorkoutModal';
 import { ALL_LESSONS } from './data/book';
 import { storageService } from './services/storage';
+
+const LessonDetail = lazy(() => import('./components/LessonDetail'));
+const AlphabetView = lazy(() => import('./components/AlphabetView'));
+const FatihaView = lazy(() => import('./components/FatihaView'));
+const QuizView = lazy(() => import('./components/QuizView'));
+const DailyWorkoutModal = lazy(() => import('./components/DailyWorkoutModal'));
+
+function ViewFallback() {
+  return (
+    <div className="max-w-3xl mx-auto px-4 py-16 flex flex-col items-center justify-center gap-3 text-slate-400 dark:text-slate-500">
+      <div className="w-9 h-9 rounded-full border-[3px] border-slate-200 dark:border-slate-800 border-t-emerald-500 animate-spin" />
+      <span className="text-xs font-semibold">Загрузка раздела...</span>
+    </div>
+  );
+}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('lessons'); // 'lessons' | 'alphabet' | 'trainer' | 'fatiha'
@@ -30,12 +40,12 @@ export default function App() {
       document.documentElement.classList.add('dark');
       storageService.setTheme('dark');
       if (schemeMeta) schemeMeta.setAttribute('content', 'dark');
-      if (themeMeta) themeMeta.setAttribute('content', '#0C110F');
+      if (themeMeta) themeMeta.setAttribute('content', '#090A0F');
     } else {
       document.documentElement.classList.remove('dark');
       storageService.setTheme('light');
       if (schemeMeta) schemeMeta.setAttribute('content', 'light');
-      if (themeMeta) themeMeta.setAttribute('content', '#F9F8F4');
+      if (themeMeta) themeMeta.setAttribute('content', '#F8FAFC');
     }
   }, [darkMode]);
 
@@ -105,7 +115,10 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F9F8F4] dark:bg-[#0C110F] transition-colors duration-200 pb-24 md:pb-0 overflow-x-hidden">
+    <div className="relative min-h-screen flex flex-col bg-transparent text-slate-900 dark:text-slate-100 transition-colors pb-24 md:pb-0 overflow-x-clip">
+      {/* Quiet paper texture keeps the lesson content in focus */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0 pattern-dots opacity-30" aria-hidden="true" />
+
       {/* Top & Mobile Bottom Navigation */}
       <Navbar
         activeTab={selectedLesson ? 'lessons' : activeTab}
@@ -120,55 +133,61 @@ export default function App() {
         onOpenDailyWorkout={() => setIsDailyWorkoutOpen(true)}
       />
 
-      {/* Main Content Area */}
+      {/* Main Content Area with Tab-Level Code Splitting */}
       <main className="relative z-10 flex-1">
-        {selectedLesson ? (
-          <LessonDetail
-            lesson={selectedLesson}
-            onBack={handleBackToLessons}
-            onPrevLesson={handlePrevLesson}
-            onNextLesson={handleNextLesson}
-            hasPrev={hasPrev}
-            hasNext={hasNext}
-          />
-        ) : (
-          <>
-            {activeTab === 'lessons' && (
-              <LessonsView
-                onSelectLesson={handleSelectLesson}
-                onOpenArcade={() => {
-                  setActiveTab('trainer');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                onOpenDailyWorkout={() => setIsDailyWorkoutOpen(true)}
-              />
-            )}
-            {activeTab === 'alphabet' && <AlphabetView />}
-            {activeTab === 'trainer' && <QuizView />}
-            {activeTab === 'fatiha' && <FatihaView />}
-          </>
-        )}
+        <Suspense fallback={<ViewFallback />}>
+          {selectedLesson ? (
+            <LessonDetail
+              lesson={selectedLesson}
+              onBack={handleBackToLessons}
+              onPrevLesson={handlePrevLesson}
+              onNextLesson={handleNextLesson}
+              hasPrev={hasPrev}
+              hasNext={hasNext}
+            />
+          ) : (
+            <>
+              {activeTab === 'lessons' && (
+                <LessonsView
+                  onSelectLesson={handleSelectLesson}
+                  onOpenArcade={() => {
+                    setActiveTab('trainer');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  onOpenDailyWorkout={() => setIsDailyWorkoutOpen(true)}
+                />
+              )}
+              {activeTab === 'alphabet' && <AlphabetView />}
+              {activeTab === 'trainer' && <QuizView />}
+              {activeTab === 'fatiha' && <FatihaView />}
+            </>
+          )}
+        </Suspense>
       </main>
 
       {/* Daily Workout & Streak Modal */}
-      <DailyWorkoutModal
-        isOpen={isDailyWorkoutOpen}
-        onClose={() => setIsDailyWorkoutOpen(false)}
-      />
+      {isDailyWorkoutOpen && (
+        <Suspense fallback={null}>
+          <DailyWorkoutModal
+            isOpen={isDailyWorkoutOpen}
+            onClose={() => setIsDailyWorkoutOpen(false)}
+          />
+        </Suspense>
+      )}
 
-      {/* Quiet Editorial Footer */}
-      <footer className="mt-16 border-t border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-[#101613] py-8 text-xs text-slate-600 dark:text-slate-400">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-arabic text-base font-bold">
+      {/* Clean Minimal Footer */}
+      <footer className="relative z-10 mt-auto bg-white/80 dark:bg-slate-900/70 border-t border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 py-8">
+        <div className="max-w-4xl mx-auto px-4 text-center space-y-2.5">
+          <div className="flex items-center justify-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-emerald-500 border-b-2 border-emerald-700 flex items-center justify-center text-white font-arabic text-base font-bold">
               م
             </div>
-            <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
+            <span className="font-brand font-bold text-sm text-slate-900 dark:text-white tracking-tight">
               Му'аллим Сани
             </span>
           </div>
-          <p className="text-center sm:text-right text-slate-500 dark:text-slate-400 max-w-md pretty-copy">
-            Интерактивный самоучитель арабского чтения по методике Ахмадхади Максуди — 58 уроков с озвучкой каждого слова.
+          <p className="leading-relaxed max-w-md mx-auto pretty-copy text-slate-500 dark:text-slate-400 text-xs">
+            Классическая методика «Му'аллим Сани» Ахмадхади Максуди в современном интерактивном формате.
           </p>
         </div>
       </footer>

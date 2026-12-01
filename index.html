@@ -12,11 +12,11 @@
     <script>
       try {
         var t = localStorage.getItem('muallim_sani_theme_v1');
-        if (t === 'dark' || t === 'light') {
-          document.querySelector('meta[name="color-scheme"]').content = t;
-          if (t === 'dark') document.documentElement.classList.add('dark');
-        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        if (t === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = 'dark';
           document.documentElement.classList.add('dark');
+        } else {
+          document.querySelector('meta[name="color-scheme"]').content = 'light';
         }
       } catch (e) {}
     </script>
@@ -85,9 +85,9 @@
     <!-- Google Fonts for authentic Arabic textbook typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Amiri+Quran&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;500;600;700&family=Amiri:wght@400;700&family=Amiri+Quran&family=Golos+Text:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
   </head>
-  <body class="bg-[#F9F8F4] text-slate-900 antialiased dark:bg-[#0C110F] dark:text-slate-100 min-h-screen">
+  <body class="antialiased min-h-screen">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
