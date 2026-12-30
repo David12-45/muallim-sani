@@ -4,20 +4,21 @@ import {
   Settings,
   Volume2,
   VolumeX,
+  Moon,
+  Sun,
   Type,
   Download,
   Upload,
-  Trophy,
   Star,
   Flame,
   Zap,
   CheckCircle2,
   AlertTriangle,
-  RotateCcw,
   BookOpen
 } from 'lucide-react';
 import { storageService } from '../services/storage';
 import { soundFx } from '../services/soundFx';
+import ModalDialog from './ModalDialog';
 
 export default function SettingsModal({ onClose, darkMode, setDarkMode }) {
   const [sfxEnabled, setSfxEnabled] = useState(() => soundFx.isEnabled());
@@ -80,18 +81,18 @@ export default function SettingsModal({ onClose, darkMode, setDarkMode }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-[2rem] shadow-apple-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]">
+    <ModalDialog open onClose={onClose} ariaLabelledBy="settings-modal-title" maxWidthClass="max-w-lg">
+      <div className="relative w-full bg-white dark:bg-slate-900 rounded-[2rem] shadow-apple-xl border border-slate-200/90 dark:border-slate-800 overflow-hidden flex flex-col max-h-[88vh]">
         {/* Header */}
         <div className="flex items-center justify-between p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 flex items-center justify-center font-bold shadow-apple-xs">
-              <Settings className="w-5 h-5" />
+              <Settings className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              <h1 id="settings-modal-title" className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 Настройки и профиль
-              </h3>
+              </h1>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
                 Управление шрифтом, звуком и сохранением
               </p>
@@ -99,10 +100,12 @@ export default function SettingsModal({ onClose, darkMode, setDarkMode }) {
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            aria-label="Закрыть настройки"
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -124,8 +127,8 @@ export default function SettingsModal({ onClose, darkMode, setDarkMode }) {
 
             <div className="grid grid-cols-3 gap-2 text-center pt-3 border-t border-slate-200/60 dark:border-slate-750">
               <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/60 dark:border-slate-700/60 shadow-apple-xs">
-                <div className="flex items-center justify-center gap-1 text-orange-500 text-xs font-semibold">
-                  <Flame className="w-3.5 h-3.5 fill-current" />
+                <div className="flex items-center justify-center gap-1 text-amber-600 dark:text-amber-400 text-xs font-semibold">
+                  <Flame className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                   <span>Ударный</span>
                 </div>
                 <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">
@@ -207,14 +210,54 @@ export default function SettingsModal({ onClose, darkMode, setDarkMode }) {
               </div>
 
               <button
+                type="button"
+                role="switch"
+                aria-checked={sfxEnabled}
+                aria-label="Звуковые эффекты в играх"
                 onClick={handleToggleSfx}
-                className={`w-12 h-6 rounded-full transition-colors relative p-0.5 ${
+                className={`w-12 h-6 rounded-full transition-colors relative p-0.5 shrink-0 cursor-pointer ${
                   sfxEnabled ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
                 }`}
               >
                 <div
                   className={`w-5 h-5 rounded-full bg-white transition-transform shadow-apple-xs ${
                     sfxEnabled ? 'translate-x-6' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-850/70 border border-slate-200/80 dark:border-slate-800 shadow-apple-xs">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-xl bg-slate-200/70 dark:bg-slate-800 border border-slate-300/60 dark:border-slate-700 text-slate-700 dark:text-amber-400 flex items-center justify-center">
+                  {darkMode ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
+                </div>
+                <div>
+                  <div className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                    Тёмная тема оформления
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Комфортное чтение в вечернее время
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={!!darkMode}
+                aria-label="Тёмная тема оформления"
+                onClick={() => {
+                  soundFx.playTap();
+                  if (setDarkMode) setDarkMode(!darkMode);
+                }}
+                className={`w-12 h-6 rounded-full transition-colors relative p-0.5 shrink-0 cursor-pointer ${
+                  darkMode ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
+                }`}
+              >
+                <div
+                  className={`w-5 h-5 rounded-full bg-white transition-transform shadow-apple-xs ${
+                    darkMode ? 'translate-x-6' : 'translate-x-0'
                   }`}
                 />
               </button>
@@ -291,13 +334,14 @@ export default function SettingsModal({ onClose, darkMode, setDarkMode }) {
         {/* Footer */}
         <div className="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800 flex justify-end">
           <button
+            type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-apple-xs active:scale-95 transition-all"
+            className="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-apple-xs active:scale-95 transition-all cursor-pointer"
           >
             Закрыть
           </button>
         </div>
       </div>
-    </div>
+    </ModalDialog>
   );
 }

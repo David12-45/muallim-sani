@@ -541,6 +541,7 @@ export const SPECIAL_LETTERS = [
     name: 'Лям-Алиф',
     arabicName: 'لَام أَلِف',
     transcription: 'ля̄',
+    connectsLeft: false,
     description: 'Лигатура буквы Лям и Алифа (ل + ا). Применяется везде, где алиф следует за буквой лям.',
     forms: {
       isolated: 'لا',
@@ -551,30 +552,32 @@ export const SPECIAL_LETTERS = [
   },
   {
     id: 30,
-    arabic: 'ة',
-    name: 'Та-Марбута',
-    arabicName: 'تَاء مَرْبُوطَة',
-    transcription: 'т / һ',
-    description: 'Связанная буква Та. Указывает на женский род. При остановке произносится как легкая "һ", при связном чтении — как обычная "т".',
-    forms: {
-      isolated: 'ة',
-      initial: '-',
-      medial: '-',
-      final: 'ـة'
-    }
-  },
-  {
-    id: 31,
     arabic: 'ء',
     name: 'Хамза',
     arabicName: 'هَمْزَة',
     transcription: 'ˀ (гортанная смычка)',
+    connectsLeft: false,
     description: 'Знак гортанной смычки. Может писаться самостоятельно (ء) или на подставках: أ، إ، ؤ، ئ.',
     forms: {
       isolated: 'ء',
       initial: 'أ / إ',
       medial: 'ـؤ / ـئـ',
       final: 'ـأ / ـئ'
+    }
+  },
+  {
+    id: 31,
+    arabic: 'ة',
+    name: 'Та-Марбута',
+    arabicName: 'تَاء مَرْبُوطَة',
+    transcription: 'т / һ',
+    connectsLeft: false,
+    description: 'Связанная буква Та. Указывает на женский род. При остановке произносится как легкая "һ", при связном чтении — как обычная "т".',
+    forms: {
+      isolated: 'ة',
+      initial: '-',
+      medial: '-',
+      final: 'ـة'
     }
   }
 ];
@@ -732,7 +735,7 @@ export const LETTER_ENGLISH_NAMES = {
 export const ALPHABET_GROUPS_10 = [
   {
     id: 1,
-    number: 'Group 1',
+    number: 'Группа 1',
     title: 'Группа 1',
     subtitle: 'Алиф и семейство «Лодочки» (ا، ب، ت، ث)',
     description: 'Одиночный Алиф и три буквы с одинаковым остовом-лодочкой, различающиеся только точками: Ба (1 снизу), Та (2 сверху), Са (3 сверху).',
@@ -741,7 +744,7 @@ export const ALPHABET_GROUPS_10 = [
   },
   {
     id: 2,
-    number: 'Group 2',
+    number: 'Группа 2',
     title: 'Группа 2',
     subtitle: 'Семейство «Клювики» (ج، ح، خ)',
     description: 'Три буквы с одинаковым волнообразным остовом. Джим (точка снизу), Ха гортанная (без точек), Ха хриплая (точка сверху).',
@@ -750,7 +753,7 @@ export const ALPHABET_GROUPS_10 = [
   },
   {
     id: 3,
-    number: 'Group 3',
+    number: 'Группа 3',
     title: 'Группа 3',
     subtitle: 'Несоединяемые пары: Уголки и Серпики (د، ذ، ر، ز)',
     description: 'Четыре буквы, которые никогда не соединяются влево! Даль и Заль сидят на строке; Ра и Зай уходят серпом под строку.',
@@ -759,7 +762,7 @@ export const ALPHABET_GROUPS_10 = [
   },
   {
     id: 4,
-    number: 'Group 4',
+    number: 'Группа 4',
     title: 'Группа 4',
     subtitle: 'Семейство «Зубчики» (س، ش)',
     description: 'Буквы с тремя характерными зубчиками на строке. Син (чистый свистящий звук [с]) и Шин (3 точки сверху, мягкий звук [ш]).',
@@ -768,7 +771,7 @@ export const ALPHABET_GROUPS_10 = [
   },
   {
     id: 5,
-    number: 'Group 5',
+    number: 'Группа 5',
     title: 'Группа 5',
     subtitle: 'Семейство «Петля с зубом» (ص، ض)',
     description: 'Твёрдые эмфатические буквы с овальной лежащей петлёй и обязательным зубчиком. Сад (без точек) и Дод (1 точка сверху).',
@@ -777,7 +780,7 @@ export const ALPHABET_GROUPS_10 = [
   },
   {
     id: 6,
-    number: 'Group 6',
+    number: 'Группа 6',
     title: 'Группа 6',
     subtitle: 'Семейство «Петля с мачтой» (ط، ظ)',
     description: 'Твёрдые буквы с овальной петлей и высокой вертикальной палочкой (мачтой). Не имеют зубчика! Та (без точек) и За (1 точка сверху).',
@@ -786,7 +789,7 @@ export const ALPHABET_GROUPS_10 = [
   },
   {
     id: 7,
-    number: 'Group 7',
+    number: 'Группа 7',
     title: 'Группа 7',
     subtitle: 'Семейство «Полукруги» (ع، غ)',
     description: 'Гортанные буквы. В начале пишутся как открытый полукруг, в середине и конце — закрытый залитый треугольник. Айн (без точек) и Гайн (1 точка сверху).',
@@ -795,7 +798,7 @@ export const ALPHABET_GROUPS_10 = [
   },
   {
     id: 8,
-    number: 'Group 8',
+    number: 'Группа 8',
     title: 'Группа 8',
     subtitle: 'Семейство «Круглая голова» (ف، ق)',
     description: 'Буквы с круглой головкой. Фа сидит плоско на строке с 1 точкой, а глубокий твёрдый Каф опускается чашей под строку с 2 точками.',
@@ -804,7 +807,7 @@ export const ALPHABET_GROUPS_10 = [
   },
   {
     id: 9,
-    number: 'Group 9',
+    number: 'Группа 9',
     title: 'Группа 9',
     subtitle: 'Индивидуальные остовы (ك، ل، م، ن)',
     description: 'Буквы со своей уникальной формой: Кяф (наклонная палочка), Лям (высокая мачта), Мим (петелька вниз) и Нун (чаша с точкой внутри).',
@@ -813,11 +816,11 @@ export const ALPHABET_GROUPS_10 = [
   },
   {
     id: 10,
-    number: 'Group 10',
+    number: 'Группа 10',
     title: 'Группа 10',
-    subtitle: 'Заключительные буквы и Хамза (هـ، و، ي، ء، لا)',
-    description: 'Завершение алфавита: лёгкая выдыхательная Ха, губной Вав (не соед. влево), согласный/гласный Йа, гортанная Хамза и лигатура Лям-Алиф.',
-    letterSymbols: ['هـ', 'و', 'ي', 'ء', 'لا'],
+    subtitle: 'Заключительные буквы, Лям-Алиф и Хамза (هـ، و، ي، لا، ء)',
+    description: 'Завершение алфавита: лёгкая выдыхательная Ха, губной Вав (не соед. влево), согласный/гласный Йа, лигатура Лям-Алиф и гортанная Хамза.',
+    letterSymbols: ['هـ', 'و', 'ي', 'لا', 'ء'],
     accentColor: 'sky'
   }
 ];
@@ -999,7 +1002,7 @@ export const BADGE_DEFINITIONS = [
     id: 'sun',
     label: '☀ Солнечная',
     enLabel: '☀ Sun letter',
-    colorClass: 'bg-orange-100 dark:bg-orange-950/70 text-orange-800 dark:text-orange-300 border-orange-300 dark:border-orange-700',
+    colorClass: 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700',
     letters: ['ت', 'ث', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ل', 'ن'],
     desc: 'Ассимилирует звук «Лям» определенного артикля «Аль»'
   },
@@ -1013,9 +1016,9 @@ export const BADGE_DEFINITIONS = [
   },
   {
     id: 'non_connecting',
-    label: '⚠️ Не соед. влево',
+    label: 'Не соед. влево',
     enLabel: 'Non-connecting',
-    colorClass: 'bg-red-100 dark:bg-red-950/70 text-red-800 dark:text-red-300 border-red-300 dark:border-red-700',
+    colorClass: 'bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-700',
     letters: ['ا', 'د', 'ذ', 'ر', 'ز', 'و'],
     desc: '6 букв, которые соединяются только справа и не соединяются влево'
   }

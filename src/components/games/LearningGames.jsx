@@ -91,28 +91,31 @@ function AudioGame({ level, onExit }) {
 /* 2. ТОЧКИ РЕШАЮТ — буквы с одинаковым остовом */
 function DotsGame({ level, onExit }) {
   const makeRound = (prev) => {
-    const lv = letterPool(level, 6).filter((l) => RASM[iso(l)]);
-    const pool = lv.length >= 4 ? lv : ALPHABET_DATA.filter((l) => RASM[iso(l)]);
+    const lv = letterPool(level, 3).filter((l) => RASM[iso(l)]);
+    const pool = lv.length >= 2 ? lv : ALPHABET_DATA.filter((l) => RASM[iso(l)]);
+    const poolChars = pool.map(iso);
     const target = pickWeighted(avoidRepeat(pool, prev));
     const c = iso(target);
-    const family = ALPHABET_CHARS.filter((x) => RASM[x] === RASM[c]);
-    const type = family.length > 1 ? pick(['dots', 'build', 'name']) : 'dots';
+    const family = poolChars.filter((x) => RASM[x] === RASM[c]);
+    const allFamily = ALPHABET_CHARS.filter((x) => RASM[x] === RASM[c]);
+    const activeFamily = family.length > 1 ? family : allFamily;
+    const type = activeFamily.length > 1 ? pick(['dots', 'build', 'name']) : 'dots';
 
     if (type === 'dots') {
       const correct = dotsLabel(c);
-      const options = fillOptions(correct, family.map(dotsLabel), ALL_DOT_LABELS);
+      const options = fillOptions(correct, activeFamily.map(dotsLabel), ALL_DOT_LABELS);
       return {
         prompt: `Сколько точек у буквы «${target.name}» и где они стоят?`,
         display: <BigLetter>{c}</BigLetter>,
         options: options.map((o) => ({ key: o, label: o })),
         correct,
         letter: target,
-        explanation: `«${target.name}» (${c}): ${correct.toLowerCase()}. ${family.length > 1 ? `Тот же остов у: ${family.filter((x) => x !== c).map((x) => `${x} (${nameOf(x)}) — ${dotsLabel(x).toLowerCase()}`).join('; ')}.` : ''}`
+        explanation: `«${target.name}» (${c}): ${correct.toLowerCase()}. ${activeFamily.length > 1 ? `Тот же остов у: ${activeFamily.filter((x) => x !== c).map((x) => `${x} (${nameOf(x)}) — ${dotsLabel(x).toLowerCase()}`).join('; ')}.` : ''}`
       };
     }
 
     if (type === 'build') {
-      const options = fillOptions(c, [...family, ...lookalikes(c)], ALPHABET_CHARS);
+      const options = fillOptions(c, [...family, ...poolChars, ...lookalikes(c)], ALPHABET_CHARS);
       return {
         prompt: `Добавьте к остову: ${dotsLabel(c).toLowerCase()}. Какая буква получится?`,
         display: (
@@ -128,7 +131,7 @@ function DotsGame({ level, onExit }) {
       };
     }
 
-    const options = fillOptions(c, [...family, ...lookalikes(c)], ALPHABET_CHARS);
+    const options = fillOptions(c, [...family, ...poolChars, ...lookalikes(c)], ALPHABET_CHARS);
     return {
       prompt: `Найдите букву «${target.name}» среди похожих`,
       display: <span className="text-3xl font-black text-slate-800 dark:text-white">«{target.name}» [{target.transcription}]</span>,
@@ -397,14 +400,14 @@ function OrderGame({ onExit }) {
 
 /* ХАБ ОБУЧАЮЩИХ ИГР */
 const GAMES = [
-  { id: 'voice', title: 'Тренажёр речи 🎙️', skill: 'Проверка произношения через микрофон', icon: Mic, color: 'from-violet-600 to-indigo-600', Comp: VoiceTrainerGame },
-  { id: 'connector', title: 'Мастер соединений 🔗', skill: '4 позиции и 6 несоединяющихся букв', icon: Link2, color: 'from-amber-600 to-emerald-600', Comp: LetterConnectorGame },
-  { id: 'audio', title: 'Услышь и найди', skill: 'Различать на слух похожие звуки', icon: Ear, color: 'from-emerald-500 to-teal-600', Comp: AudioGame },
-  { id: 'dots', title: 'Точки решают', skill: 'Буквы с одинаковым остовом', icon: CircleDot, color: 'from-sky-500 to-indigo-600', Comp: DotsGame },
-  { id: 'harakat', title: 'Прочитай слог', skill: 'Фатха, кясра, дамма, сукун, танвин', icon: BookOpen, color: 'from-amber-500 to-orange-600', Comp: HarakatGame },
-  { id: 'word', title: 'Разбери слово', skill: 'Буквы в слитном письме', icon: Puzzle, color: 'from-rose-500 to-pink-600', Comp: WordGame },
-  { id: 'sort', title: 'Свойства букв', skill: 'Махрадж, солнечные, твёрдые, калькаля', icon: Layers, color: 'from-purple-500 to-violet-700', Comp: SortGame },
-  { id: 'order', title: 'Порядок алфавита', skill: 'Последовательность 28 букв', icon: ListOrdered, color: 'from-teal-600 to-cyan-700', Comp: OrderGame }
+  { id: 'voice', title: 'Тренажёр речи', skill: 'Проверка произношения через микрофон', icon: Mic, color: 'from-violet-600 to-violet-700', Comp: VoiceTrainerGame },
+  { id: 'connector', title: 'Мастер соединений', skill: '4 позиции и 6 несоединяющихся букв', icon: Link2, color: 'from-amber-600 to-amber-700', Comp: LetterConnectorGame },
+  { id: 'audio', title: 'Услышь и найди', skill: 'Различать на слух похожие звуки', icon: Ear, color: 'from-emerald-600 to-emerald-700', Comp: AudioGame },
+  { id: 'dots', title: 'Точки решают', skill: 'Буквы с одинаковым остовом', icon: CircleDot, color: 'from-indigo-600 to-indigo-700', Comp: DotsGame },
+  { id: 'harakat', title: 'Прочитай слог', skill: 'Фатха, кясра, дамма, сукун, танвин', icon: BookOpen, color: 'from-amber-500 to-amber-700', Comp: HarakatGame },
+  { id: 'word', title: 'Разбери слово', skill: 'Буквы в слитном письме', icon: Puzzle, color: 'from-rose-600 to-emerald-700', Comp: WordGame },
+  { id: 'sort', title: 'Свойства букв', skill: 'Махрадж, солнечные, твёрдые, калькаля', icon: Layers, color: 'from-teal-600 to-teal-700', Comp: SortGame },
+  { id: 'order', title: 'Порядок алфавита', skill: 'Последовательность 28 букв', icon: ListOrdered, color: 'from-slate-700 to-slate-800', Comp: OrderGame }
 ];
 
 export default function LearningGamesHub({ level }) {
@@ -447,21 +450,22 @@ export default function LearningGamesHub({ level }) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {GAMES.map((g) => {
           const Icon = g.icon;
           return (
             <button
               key={g.id}
+              type="button"
               onClick={() => { soundFx.playTap(); setActive(g.id); }}
-              className="group p-4 rounded-3xl text-left bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-500 shadow-sm hover:shadow-lg transition-all active:scale-[0.98] flex items-center gap-4"
+              className="group p-4 rounded-2xl text-left bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-emerald-500 shadow-apple-xs hover:shadow-apple-md transition-all active:scale-[0.98] flex sm:flex-col items-center sm:items-start gap-3.5 cursor-pointer"
             >
-              <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${g.color} text-white flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform`}>
-                <Icon className="w-7 h-7" />
+              <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${g.color} text-white flex items-center justify-center shrink-0 shadow-apple-sm group-hover:scale-105 transition-transform`}>
+                <Icon className="w-6 h-6" />
               </div>
-              <div>
-                <div className="font-black text-slate-900 dark:text-white">{g.title}</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{g.skill}</div>
+              <div className="min-w-0">
+                <div className="font-bold text-sm text-slate-900 dark:text-white leading-snug">{g.title}</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">{g.skill}</div>
               </div>
             </button>
           );

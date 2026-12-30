@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import SettingsModal from './SettingsModal';
 import { storageService } from '../services/storage';
 import {
@@ -21,6 +21,7 @@ export default function Navbar({
   onOpenDailyWorkout
 }) {
   const [xpPop, setXpPop] = useState(null);
+  const xpTimerRef = useRef(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [stats, setStats] = useState(() => {
     const p = storageService.getProgress();
@@ -43,13 +44,15 @@ export default function Navbar({
       });
       if (e?.detail?.added) {
         setXpPop(`+${e.detail.added} XP`);
-        setTimeout(() => setXpPop(null), 1400);
+        if (xpTimerRef.current) clearTimeout(xpTimerRef.current);
+        xpTimerRef.current = setTimeout(() => setXpPop(null), 1400);
       }
     };
     window.addEventListener('muallim-xp-updated', syncStats);
     window.addEventListener('muallim-daily-quest-completed', syncStats);
     window.addEventListener('muallim-daily-quest-updated', syncStats);
     return () => {
+      if (xpTimerRef.current) clearTimeout(xpTimerRef.current);
       window.removeEventListener('muallim-xp-updated', syncStats);
       window.removeEventListener('muallim-daily-quest-completed', syncStats);
       window.removeEventListener('muallim-daily-quest-updated', syncStats);
@@ -83,8 +86,8 @@ export default function Navbar({
               onClick={() => setActiveTab('lessons')}
               className="flex items-center gap-2 sm:gap-2.5 cursor-pointer group min-w-0 select-none text-left focus-visible:outline-2 focus-visible:outline-emerald-600 rounded-xl"
             >
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500 border-b-[3px] border-emerald-700 flex items-center justify-center text-white shadow-apple-xs shrink-0 transition-transform group-hover:scale-105 relative">
-                <span className="font-arabic text-xl sm:text-2xl font-bold leading-none">م</span>
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-apple-xs shrink-0 transition-transform group-hover:scale-105 relative">
+                <span className="font-arabic-static text-xl sm:text-2xl font-bold leading-none">م</span>
                 <span className="absolute inset-0 rounded-xl ring-1 ring-inset ring-white/25 pointer-events-none" aria-hidden="true" />
               </div>
               <div className="min-w-0">
@@ -137,7 +140,7 @@ export default function Navbar({
                 type="button"
                 onClick={handleOpenStreak}
                 title="Ударный режим и ежедневная тренировка"
-                className="h-9 px-2.5 sm:px-3 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200/90 dark:border-slate-700 border-b-[3px] border-b-slate-300 dark:border-b-slate-950 hover:border-amber-400 dark:hover:border-amber-500/60 flex items-center gap-2 text-xs font-extrabold transition-all active:border-b-2 active:translate-y-[1px] shrink-0 cursor-pointer"
+                className="h-9 px-2.5 sm:px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500/60 flex items-center gap-2 text-xs font-bold transition-all active:scale-[0.98] shrink-0 cursor-pointer shadow-apple-xs"
               >
                 <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400 tabular-nums">
                   <Flame
@@ -159,7 +162,7 @@ export default function Navbar({
                 type="button"
                 onClick={() => setDarkMode(!darkMode)}
                 aria-label={darkMode ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'}
-                className="h-9 w-9 sm:w-auto sm:px-3 rounded-xl bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-100 border-2 border-slate-200/90 dark:border-slate-700 border-b-[3px] border-b-slate-300 dark:border-b-slate-950 hover:border-emerald-400 dark:hover:border-emerald-500/60 flex items-center justify-center gap-1.5 text-xs font-bold transition-all active:border-b-2 active:translate-y-[1px] shrink-0 cursor-pointer"
+                className="h-9 w-9 sm:w-auto sm:px-3 rounded-xl bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500/60 flex items-center justify-center gap-1.5 text-xs font-bold transition-all active:scale-[0.98] shrink-0 cursor-pointer shadow-apple-xs"
                 title={darkMode ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'}
               >
                 {darkMode ? (
@@ -179,7 +182,7 @@ export default function Navbar({
                 type="button"
                 onClick={() => setIsSettingsOpen(true)}
                 aria-label="Настройки шрифта"
-                className="h-9 w-9 p-2 rounded-xl bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-100 border-2 border-slate-200/90 dark:border-slate-700 border-b-[3px] border-b-slate-300 dark:border-b-slate-950 hover:border-emerald-400 dark:hover:border-emerald-500/60 flex items-center justify-center transition-all active:border-b-2 active:translate-y-[1px] shrink-0 cursor-pointer"
+                className="h-9 w-9 p-2 rounded-xl bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500/60 flex items-center justify-center transition-all active:scale-[0.98] shrink-0 cursor-pointer shadow-apple-xs"
                 title="Размер шрифта и настройки"
               >
                 <Settings className="w-4 h-4 text-slate-600 dark:text-slate-300" aria-hidden="true" />
@@ -213,9 +216,9 @@ export default function Navbar({
                 type="button"
                 onClick={() => setActiveTab(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl transition-all active:scale-95 cursor-pointer border-2 ${
+                className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl transition-all active:scale-95 cursor-pointer border ${
                   isActive
-                    ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-extrabold border-emerald-200/90 dark:border-emerald-500/40 border-b-[3px] border-b-emerald-300 dark:border-b-emerald-600/70 shadow-apple-xs'
+                    ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border-emerald-200/90 dark:border-emerald-500/40 shadow-apple-xs'
                     : 'bg-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 font-semibold border-transparent'
                 }`}
               >

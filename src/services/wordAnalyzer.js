@@ -78,9 +78,9 @@ export const TAJWEED_RULES_META = {
     id: 'silent',
     label: 'Немая буква (не читается)',
     shortLabel: 'Не читается',
-    textClass: 'text-slate-400 dark:text-slate-500',
+    textClass: 'text-slate-500 dark:text-slate-300 opacity-75',
     bgClass: 'bg-slate-100 dark:bg-slate-800/80 border-slate-300 dark:border-slate-700',
-    badgeClass: 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300',
+    badgeClass: 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200',
     description: 'Эта буква пишется только по правилам правописания — вслух её произносить не нужно.'
   }
 };

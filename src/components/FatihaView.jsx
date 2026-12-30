@@ -1,18 +1,28 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FATIHA_VERSES } from '../data/fatiha';
 import { audioService } from '../services/audio';
+import TajweedWordText from './TajweedWordText';
 import { Play, Pause, Sparkles, Info, Volume2 } from 'lucide-react';
 
 export default function FatihaView({ embedded = false }) {
   const [playingAyah, setPlayingAyah] = useState(null);
   const [isPlayingFullSurah, setIsPlayingFullSurah] = useState(false);
   const [activeWord, setActiveWord] = useState(null);
+  const fullSurahActiveRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      fullSurahActiveRef.current = false;
+      audioService.stopAll();
+    };
+  }, []);
 
   const handlePlayAyah = (verseNumber) => {
+    fullSurahActiveRef.current = false;
+    setIsPlayingFullSurah(false);
     if (playingAyah === verseNumber) {
       audioService.stopAll();
       setPlayingAyah(null);
-      setIsPlayingFullSurah(false);
       return;
     }
 
@@ -24,16 +34,19 @@ export default function FatihaView({ embedded = false }) {
 
   const handlePlayFullSurah = async () => {
     if (isPlayingFullSurah) {
+      fullSurahActiveRef.current = false;
       setIsPlayingFullSurah(false);
       setPlayingAyah(null);
       audioService.stopAll();
       return;
     }
 
+    fullSurahActiveRef.current = true;
     setIsPlayingFullSurah(true);
 
     const playNext = (index) => {
-      if (index >= FATIHA_VERSES.length) {
+      if (!fullSurahActiveRef.current || index >= FATIHA_VERSES.length) {
+        fullSurahActiveRef.current = false;
         setIsPlayingFullSurah(false);
         setPlayingAyah(null);
         return;
@@ -43,7 +56,9 @@ export default function FatihaView({ embedded = false }) {
       setPlayingAyah(ayahNum);
 
       audioService.playAyah(1, ayahNum, () => {
-        playNext(index + 1);
+        if (fullSurahActiveRef.current) {
+          playNext(index + 1);
+        }
       });
     };
 
@@ -51,6 +66,7 @@ export default function FatihaView({ embedded = false }) {
   };
 
   const handleWordClick = (word) => {
+    fullSurahActiveRef.current = false;
     setActiveWord(word);
     setPlayingAyah(null);
     setIsPlayingFullSurah(false);
@@ -61,11 +77,11 @@ export default function FatihaView({ embedded = false }) {
     <div className={embedded ? '' : 'max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 pb-28 md:pb-12 space-y-6'}>
       {/* Unified Blended Duolingo Hero Banner */}
       {!embedded && (
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-white to-emerald-50/70 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/35 p-6 sm:p-8 border-2 border-slate-200/90 dark:border-slate-800 border-b-[5px] border-b-slate-300/80 dark:border-b-slate-950 text-center shadow-apple-sm">
+        <section className="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 text-center shadow-apple-sm">
           <div className="relative z-10 max-w-2xl mx-auto space-y-3.5">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/90 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-              Финал курса • Практическое чтение Корана
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/90 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+              <span>Финал курса • Чтение Корана</span>
             </span>
             <h1 className="heading-fluid font-black text-slate-900 dark:text-white">
               Сура «Аль-Фатиха»
@@ -81,10 +97,10 @@ export default function FatihaView({ embedded = false }) {
               <button
                 type="button"
                 onClick={handlePlayFullSurah}
-                className={`inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl text-xs sm:text-sm font-extrabold border-2 border-b-4 active:border-b-2 active:translate-y-[2px] transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl text-xs sm:text-sm font-bold border transition-all active:scale-[0.98] cursor-pointer shadow-apple-sm ${
                   isPlayingFullSurah
-                    ? 'bg-rose-500 hover:bg-rose-400 border-rose-500 border-b-rose-700 text-white'
-                    : 'bg-emerald-500 hover:bg-emerald-400 border-emerald-500 border-b-emerald-700 text-white'
+                    ? 'bg-rose-600 hover:bg-rose-500 border-rose-700 text-white'
+                    : 'bg-emerald-600 hover:bg-emerald-500 border-emerald-700 text-white'
                 }`}
               >
                 {isPlayingFullSurah ? (
@@ -110,10 +126,10 @@ export default function FatihaView({ embedded = false }) {
           <button
             type="button"
             onClick={handlePlayFullSurah}
-            className={`inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl text-xs sm:text-sm font-extrabold border-2 border-b-4 active:border-b-2 active:translate-y-[2px] transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl text-xs sm:text-sm font-bold border transition-all active:scale-[0.98] cursor-pointer shadow-apple-sm ${
               isPlayingFullSurah
-                ? 'bg-rose-500 hover:bg-rose-400 border-rose-500 border-b-rose-700 text-white'
-                : 'bg-emerald-500 hover:bg-emerald-400 border-emerald-500 border-b-emerald-700 text-white'
+                ? 'bg-rose-600 hover:bg-rose-500 border-rose-700 text-white'
+                : 'bg-emerald-600 hover:bg-emerald-500 border-emerald-700 text-white'
             }`}
           >
             {isPlayingFullSurah ? (
@@ -133,7 +149,7 @@ export default function FatihaView({ embedded = false }) {
 
       {/* Selected Word Details Spotlight */}
       {activeWord && (
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border-2 border-emerald-400/80 dark:border-emerald-600/70 border-b-4 shadow-apple-sm flex flex-wrap items-center justify-between gap-4 animate-duo-pop">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-emerald-300 dark:border-emerald-700/70 shadow-apple-sm flex flex-wrap items-center justify-between gap-4 animate-duo-pop">
           <div className="flex items-center gap-4 min-w-0">
             <button
               type="button"
@@ -168,10 +184,10 @@ export default function FatihaView({ embedded = false }) {
           return (
             <article
               key={verse.verseNumber}
-              className={`p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border-2 border-b-4 transition-all duration-200 ${
+              className={`p-5 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border transition-all duration-200 ${
                 isAyahActive
-                  ? 'border-emerald-500 border-b-emerald-600 ring-4 ring-emerald-500/15 shadow-apple-md'
-                  : 'border-slate-200/90 dark:border-slate-800 border-b-slate-300/80 dark:border-b-slate-950 shadow-apple-xs'
+                  ? 'border-emerald-500 ring-2 ring-emerald-500/20 shadow-apple-md'
+                  : 'border-slate-200/90 dark:border-slate-800 shadow-apple-xs'
               }`}
             >
               {/* Verse top bar */}
@@ -188,9 +204,9 @@ export default function FatihaView({ embedded = false }) {
                 <button
                   type="button"
                   onClick={() => handlePlayAyah(verse.verseNumber)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 border-b-[3px] active:border-b-2 active:translate-y-[1px] transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all active:scale-95 cursor-pointer ${
                     isAyahActive
-                      ? 'bg-emerald-500 border-emerald-500 border-b-emerald-700 text-white'
+                      ? 'bg-emerald-600 border-emerald-700 text-white'
                       : 'bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
                   }`}
                 >
@@ -224,7 +240,7 @@ export default function FatihaView({ embedded = false }) {
                       }`}
                       title={`Нажмите для озвучки: ${w.transcription} — ${w.translation}`}
                     >
-                      {w.arabic}
+                      <TajweedWordText word={w.arabic} highlightTajweed isActive={isWordActive} />
                     </button>
                   );
                 })}

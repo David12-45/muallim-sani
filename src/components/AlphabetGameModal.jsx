@@ -4,6 +4,7 @@ import { audioService } from '../services/audio';
 import { soundFx } from '../services/soundFx';
 import { storageService } from '../services/storage';
 import confetti from 'canvas-confetti';
+import ModalDialog from './ModalDialog';
 import {
   X,
   Volume2,
@@ -232,21 +233,21 @@ export default function AlphabetGameModal({ onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[92vh]">
+    <ModalDialog open onClose={onClose} ariaLabelledBy="alphabet-game-modal-title" maxWidthClass="max-w-xl">
+      <div className="relative w-full bg-white dark:bg-slate-900 rounded-3xl shadow-apple-xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Top Header */}
         <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
-              <Gamepad2 className="w-5 h-5" />
+              <Gamepad2 className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <h1 id="alphabet-game-modal-title" className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
                 <span>Игра «Знаток Алфавита»</span>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-bold">
                   +10 XP
                 </span>
-              </h3>
+              </h1>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Тренировка звучания, похожих семейств и порядка букв
               </p>
@@ -254,49 +255,54 @@ export default function AlphabetGameModal({ onClose }) {
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            aria-label="Закрыть игру"
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* 3 Game Sub-Modes Switcher */}
         <div className="grid grid-cols-3 gap-1.5 p-2 bg-slate-50 dark:bg-slate-950/50 border-b border-slate-100 dark:border-slate-800">
           <button
+            type="button"
             onClick={() => setSubMode('audio')}
-            className={`py-2 px-1.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all ${
+            className={`py-2 px-1.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               subMode === 'audio'
-                ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-sm border border-emerald-500/20'
+                ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-apple-xs border border-emerald-500/20'
                 : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
             }`}
           >
-            <Headphones className="w-3.5 h-3.5" />
-            <span className="truncate">На слух 🎧</span>
+            <Headphones className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">На слух</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setSubMode('families')}
-            className={`py-2 px-1.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all ${
+            className={`py-2 px-1.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               subMode === 'families'
-                ? 'bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-400 shadow-sm border border-teal-500/20'
+                ? 'bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-400 shadow-apple-xs border border-teal-500/20'
                 : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
             }`}
           >
-            <Users className="w-3.5 h-3.5" />
-            <span className="truncate">Семейства 👯</span>
+            <Users className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">Семейства</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setSubMode('order')}
-            className={`py-2 px-1.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all ${
+            className={`py-2 px-1.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               subMode === 'order'
-                ? 'bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-400 shadow-sm border border-amber-500/20'
+                ? 'bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-400 shadow-apple-xs border border-amber-500/20'
                 : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
             }`}
           >
-            <ListOrdered className="w-3.5 h-3.5" />
-            <span className="truncate">Порядок ⚡</span>
+            <ListOrdered className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">Порядок</span>
           </button>
         </div>
 
@@ -440,6 +446,6 @@ export default function AlphabetGameModal({ onClose }) {
           ) : null}
         </div>
       </div>
-    </div>
+    </ModalDialog>
   );
 }

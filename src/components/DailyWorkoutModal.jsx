@@ -7,6 +7,7 @@ import { soundFx } from '../services/soundFx';
 import { transcribeArabic } from '../services/transcribe';
 import { srs } from '../services/srs';
 import confetti from 'canvas-confetti';
+import ModalDialog from './ModalDialog';
 import {
   Flame,
   Volume2,
@@ -233,31 +234,33 @@ export default function DailyWorkoutModal({ isOpen, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <ModalDialog open={isOpen} onClose={onClose} ariaLabelledBy="daily-workout-title" maxWidthClass="max-w-lg">
+      <div className="relative w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-apple-xl overflow-hidden flex flex-col max-h-[88vh]">
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-r from-emerald-50 via-teal-50 to-amber-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-apple-xs">
-              <Flame className="w-5 h-5 fill-current animate-pulse" />
+        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50 dark:bg-slate-900">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-apple-xs shrink-0">
+              <Flame className="w-5 h-5 fill-current" aria-hidden="true" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-tight">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h1 id="daily-workout-title" className="font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-tight whitespace-nowrap">
                   Тренировка дня
-                </h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
-                  🔥 {questStatus.streak} дн. подряд
+                </h1>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 whitespace-nowrap">
+                  {questStatus.streak} дн. подряд
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal truncate">
                 Ежедневная 3-минутная разминка • +50 XP
               </p>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Закрыть тренировку"
             className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >
             <X className="w-5 h-5" />
@@ -449,6 +452,6 @@ export default function DailyWorkoutModal({ isOpen, onClose }) {
           )}
         </div>
       </div>
-    </div>
+    </ModalDialog>
   );
 }

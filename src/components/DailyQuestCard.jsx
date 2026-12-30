@@ -13,6 +13,14 @@ import {
   Calendar
 } from 'lucide-react';
 
+function formatDays(n) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'день';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'дня';
+  return 'дней';
+}
+
 export default function DailyQuestCard({ onOpenWorkout }) {
   const [quest, setQuest] = useState(() => storageService.getDailyQuestStatus());
 
@@ -42,9 +50,9 @@ export default function DailyQuestCard({ onOpenWorkout }) {
         {/* Left Col: Streak and Title */}
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-orange-500/20 to-amber-500/20 text-amber-300 border border-orange-400/40">
-              <Flame className="w-4 h-4 fill-orange-500 text-orange-500 animate-pulse" />
-              <span>{streak} {streak === 1 ? 'день' : streak < 5 ? 'дня' : 'дней'} ударного режима</span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">
+              <Flame className="w-4 h-4 fill-amber-400 text-amber-400" />
+              <span>{streak} {formatDays(streak)} ударного режима</span>
             </span>
 
             {isWorkoutCompleted && (
@@ -71,7 +79,7 @@ export default function DailyQuestCard({ onOpenWorkout }) {
                 soundFx.playTap();
                 if (onOpenWorkout) onOpenWorkout();
               }}
-              className="w-full md:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:brightness-110 text-slate-950 font-black text-sm shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2.5 active:scale-95 transition-all group cursor-pointer"
+              className="w-full md:w-auto px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-apple-md flex items-center justify-center gap-2.5 active:scale-95 transition-all group cursor-pointer"
             >
               <Flame className="w-4 h-4 fill-current text-slate-950 group-hover:scale-110 transition-transform" />
               <span>Начать тренировку (+50 XP)</span>
@@ -95,16 +103,17 @@ export default function DailyQuestCard({ onOpenWorkout }) {
       {/* Micro-Goals Grid */}
       <div className="mt-5 pt-4 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         {/* Goal 1: 3-min Workout */}
-        <div
+        <button
+          type="button"
           onClick={() => {
             if (!isWorkoutCompleted && onOpenWorkout) {
               soundFx.playTap();
               onOpenWorkout();
             }
           }}
-          className={`p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
+          className={`w-full text-left p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
             isWorkoutCompleted
-              ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-200'
+              ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-200 cursor-default'
               : 'bg-slate-900/80 border-slate-800 hover:border-amber-400/50 cursor-pointer text-slate-300'
           }`}
         >
@@ -124,11 +133,11 @@ export default function DailyQuestCard({ onOpenWorkout }) {
             </div>
           </div>
           {!isWorkoutCompleted && (
-            <span className="text-[10px] font-black px-2 py-1 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-400/30 whitespace-nowrap">
+            <span className="text-[11px] font-bold px-2 py-1 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-400/30 whitespace-nowrap">
               Пройти →
             </span>
           )}
-        </div>
+        </button>
 
         {/* Goal 2: Listen to 5 words */}
         <div className={`p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 ${

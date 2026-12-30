@@ -83,9 +83,10 @@ export default function QuizView() {
     const connecting = pool.filter(l => l.connectsLeft);
     const nonConnecting = pool.filter(l => !l.connectsLeft);
     const connPool = connecting.length >= 2 ? connecting : ALPHABET_DATA.filter(l => l.connectsLeft);
+    const nonConnPool = nonConnecting.length >= 1 ? nonConnecting : ALPHABET_DATA.filter(l => !l.connectsLeft);
 
     for (let i = 0; i < 4; i++) {
-      const target = connecting[Math.floor(Math.random() * connecting.length)];
+      const target = connPool[Math.floor(Math.random() * connPool.length)];
       const positions = [
         { key: 'initial', label: 'В НАЧАЛЕ слова' },
         { key: 'medial', label: 'В СЕРЕДИНЕ слова' },
@@ -113,7 +114,7 @@ export default function QuizView() {
     }
 
     for (let i = 0; i < 3; i++) {
-      const target = connecting[Math.floor(Math.random() * connecting.length)];
+      const target = connPool[Math.floor(Math.random() * connPool.length)];
       const posMap = {
         initial: 'В начале слова',
         medial: 'В середине слова',
@@ -138,8 +139,8 @@ export default function QuizView() {
     for (let i = 0; i < 3; i++) {
       const isNonConn = Math.random() > 0.5;
       const target = isNonConn
-        ? nonConnecting[Math.floor(Math.random() * nonConnecting.length)]
-        : connecting[Math.floor(Math.random() * connecting.length)];
+        ? nonConnPool[Math.floor(Math.random() * nonConnPool.length)]
+        : connPool[Math.floor(Math.random() * connPool.length)];
 
       const correctAns = target.connectsLeft
         ? 'Соединяется в обе стороны ↔'
@@ -170,8 +171,14 @@ export default function QuizView() {
 
     for (let i = 0; i < 3; i++) {
       const target = pool[Math.floor(Math.random() * pool.length)];
-      const distractors = shuffle(pool.filter(l => l.id !== target.id)).slice(0, 3);
-      const options = shuffle([target, ...(distractors.length >= 1 ? distractors : ALPHABET_DATA.slice(0, 3))]);
+      const samePoolDistractors = shuffle(pool.filter(l => l.id !== target.id)).slice(0, 3);
+      const fallbackDistractors = samePoolDistractors.length >= 3
+        ? samePoolDistractors
+        : [
+            ...samePoolDistractors,
+            ...shuffle(ALPHABET_DATA.filter(l => l.id !== target.id && !samePoolDistractors.some(d => d.id === l.id))).slice(0, 3 - samePoolDistractors.length)
+          ];
+      const options = shuffle([target, ...fallbackDistractors]);
 
       list.push({
         type: 'letter-name',
@@ -196,8 +203,14 @@ export default function QuizView() {
         final: 'в конце слова (соединяется справа →)'
       };
 
-      const distractors = shuffle(connectingLetters.filter(l => l.id !== target.id)).slice(0, 3);
-      const options = shuffle([target, ...distractors]);
+      const distractors = shuffle(connPool.filter(l => l.id !== target.id)).slice(0, 3);
+      const fallbackConn = distractors.length >= 3
+        ? distractors
+        : [
+            ...distractors,
+            ...shuffle(ALPHABET_DATA.filter(l => l.connectsLeft && l.id !== target.id && !distractors.some(d => d.id === l.id))).slice(0, 3 - distractors.length)
+          ];
+      const options = shuffle([target, ...fallbackConn]);
 
       list.push({
         type: 'form',
@@ -415,7 +428,7 @@ export default function QuizView() {
     {
       id: 'learn',
       title: 'Обучающие игры',
-      genre: '6 игр: звуки, точки, огласовки, слова, таджвид',
+      genre: '8 игр: речь, соединения, звуки, точки, огласовки, таджвид',
       icon: Brain,
       badge: 'УЧЁБА'
     },
@@ -435,8 +448,8 @@ export default function QuizView() {
       {/* 0. USER LEVEL & KNOWLEDGE PROGRESS */}
       <LevelProgressBar onLevelChanged={(lvl) => setCurrentLevel(lvl)} />
 
-      {/* 1. UNIFIED DUOLINGO ARCADE HEADER & MODE SELECTOR */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-white to-emerald-50/70 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/35 p-6 sm:p-7 border-2 border-slate-200/90 dark:border-slate-800 border-b-[5px] border-b-slate-300/80 dark:border-b-slate-950 shadow-apple-sm space-y-5">
+      {/* 1. UNIFIED EDITORIAL ARCADE HEADER & MODE SELECTOR */}
+      <div className="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 p-6 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-apple-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/90 dark:border-emerald-500/30 mb-2.5">
@@ -464,10 +477,10 @@ export default function QuizView() {
                   soundFx.playTap();
                   setActiveArcade(card.id);
                 }}
-                className={`p-4 rounded-2xl text-left transition-all flex flex-col justify-between border-2 border-b-4 active:border-b-2 active:translate-y-[2px] cursor-pointer ${
+                className={`p-4 rounded-2xl text-left transition-all flex flex-col justify-between border active:scale-[0.98] cursor-pointer shadow-apple-xs ${
                   isSelected
-                    ? 'bg-emerald-500 text-white border-emerald-500 border-b-emerald-700'
-                    : 'bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border-slate-200/90 dark:border-slate-700 border-b-slate-300 dark:border-b-slate-950 hover:border-emerald-300'
+                    ? 'bg-emerald-600 text-white border-emerald-700 shadow-apple-sm'
+                    : 'bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border-slate-200/90 dark:border-slate-700 hover:border-emerald-400'
                 }`}
               >
                 <div className="flex items-center justify-between w-full mb-2.5">
@@ -514,10 +527,10 @@ export default function QuizView() {
                 <button
                   key={m.id}
                   onClick={() => setGameMode(m.id)}
-                  className={`py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all border-2 border-b-4 active:border-b-2 active:translate-y-[2px] cursor-pointer ${
+                  className={`py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all border active:scale-[0.98] cursor-pointer ${
                     active
-                      ? 'bg-emerald-500 border-emerald-500 border-b-emerald-700 text-white'
-                      : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 border-b-slate-300 dark:border-b-slate-950 text-slate-700 dark:text-slate-300 hover:border-emerald-300'
+                      ? 'bg-emerald-600 border-emerald-700 text-white shadow-apple-xs'
+                      : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-400'
                   }`}
                 >
                   <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : m.iconColor}`} />

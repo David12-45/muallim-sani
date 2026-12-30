@@ -393,11 +393,13 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
                   <span className="hero-play-icon">
                     <Play className="w-4 h-4 fill-current ml-0.5" aria-hidden="true" />
                   </span>
-                  <span className="min-w-0 text-left">
+                  <span className="min-w-0 flex-1 text-left">
                     <span className="hero-action-label">
                       {completedCount === 0 ? 'Начать обучение' : 'Продолжить обучение'}
                     </span>
-                    <span className="hero-action-lesson">{nextUnfinishedLesson.title}</span>
+                    <span className="hero-action-lesson">
+                      {nextUnfinishedLesson.title.replace(/\s*\([^)]*\)\s*$/, '')}
+                    </span>
                   </span>
                   <ArrowRight className="w-5 h-5 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </button>
@@ -473,7 +475,7 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
             aria-valuemax={100}
             aria-label={`Пройдено ${completedCount} из ${totalLessons} уроков`}
           >
-            <div style={{ width: `${Math.max(percent, completedCount > 0 ? 5 : 2)}%` }} />
+            <div style={{ width: `${completedCount > 0 ? Math.max(percent, 3) : 0}%` }} />
           </div>
           <span className="hero-progress-value">{percent}%</span>
         </div>
@@ -490,7 +492,7 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
               <h2 className="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
                 Шпаргалка: 7 знаков чтения
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
                 Вся система огласовок на одной букве «Б» (ب)
               </p>
             </div>
@@ -500,7 +502,7 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
             type="button"
             onClick={() => setShowCheatSheet(v => !v)}
             aria-expanded={showCheatSheet}
-            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-700 border-2 border-slate-200 dark:border-slate-700 border-b-[3px] active:border-b-2 active:translate-y-[1px] shrink-0 cursor-pointer transition-all"
+            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 active:scale-[0.98] shrink-0 cursor-pointer transition-all"
           >
             <span>{showCheatSheet ? 'Скрыть' : 'Открыть'}</span>
             {showCheatSheet ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -581,7 +583,7 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
         </div>
         <div
           ref={moduleScrollRef}
-          className="flex items-center gap-2 overflow-x-auto pb-1.5 pt-0.5 scroll-smooth no-scrollbar mask-fade-x-right pr-6"
+          className="flex items-center gap-2 overflow-x-auto md:flex-wrap md:overflow-visible pb-1.5 pt-0.5 scroll-smooth no-scrollbar mask-fade-x-right md:[mask-image:none] md:[-webkit-mask-image:none] pr-6 md:pr-0"
         >
           <button
             type="button"
@@ -589,10 +591,10 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
               setSelectedModuleId('all');
               e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
             }}
-            className={`px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 transition-all cursor-pointer border-2 border-b-[3px] active:border-b-2 active:translate-y-[1px] ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer border active:scale-[0.98] ${
               selectedModuleId === 'all'
-                ? 'bg-emerald-500 border-emerald-600 border-b-emerald-700 text-white'
-                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 border-b-slate-300 dark:border-b-slate-950 hover:border-slate-300'
+                ? 'bg-emerald-600 border-emerald-700 text-white shadow-apple-xs'
+                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300'
             }`}
           >
             Все главы ({totalLessons})
@@ -608,10 +610,10 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
                   setSelectedModuleId(mod.id);
                   e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
                 }}
-                className={`px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 transition-all cursor-pointer border-2 border-b-[3px] active:border-b-2 active:translate-y-[1px] ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer border active:scale-[0.98] ${
                   isSelected
-                    ? 'bg-emerald-500 border-emerald-600 border-b-emerald-700 text-white'
-                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 border-b-slate-300 dark:border-b-slate-950 hover:border-slate-300'
+                    ? 'bg-emerald-600 border-emerald-700 text-white shadow-apple-xs'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300'
                 }`}
               >
                 {MODULE_SHORT_TITLES[mod.id] || `${mod.number}. ${mod.title}`}
@@ -627,7 +629,7 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Найти урок: фатха, нун, сукун, мадд, ташдид..."
-            className="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-slate-900 border-2 border-slate-200/90 dark:border-slate-800 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 transition-colors"
+            className="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors"
           />
           {searchQuery && (
             <button
@@ -665,8 +667,8 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
 
             return (
               <section key={module.id} className="space-y-6">
-                {/* Sticky Duolingo Unit Header Banner */}
-                <div className={`learning-unit-banner sticky top-[68px] sm:top-[74px] z-20 rounded-3xl px-5 py-4 sm:px-6 sm:py-5 shadow-apple-md ${theme.banner}`}>
+                {/* Unit Header Banner */}
+                <div className={`learning-unit-banner rounded-3xl px-5 py-4 sm:px-6 sm:py-5 shadow-apple-md ${theme.banner}`}>
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1 min-w-0">
                       <div className="inline-flex items-center gap-2">
@@ -683,7 +685,7 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
                       <h3 className="text-base sm:text-xl font-extrabold tracking-tight leading-snug pt-0.5">
                         {module.title}
                       </h3>
-                      <p className="text-xs sm:text-sm text-white/90 leading-snug line-clamp-2">
+                      <p className="text-xs sm:text-sm text-white/90 leading-snug">
                         {module.description}
                       </p>
                     </div>
@@ -797,10 +799,10 @@ export default function LessonsView({ onSelectLesson, onOpenDailyWorkout }) {
                                   </span>
                                 )}
 
-                                {/* Subtle upcoming lock indicator (still clickable!) */}
+                                {/* Upcoming step badge (all lessons are open — no misleading lock icon) */}
                                 {isUpcoming && (
-                                  <span className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 border-2 border-white dark:border-slate-900 text-slate-500 dark:text-slate-300 flex items-center justify-center">
-                                    <Lock className="w-3 h-3" aria-hidden="true" />
+                                  <span className="absolute -top-1 -right-1 min-w-[24px] h-6 px-1.5 rounded-full bg-slate-200 dark:bg-slate-700 border-2 border-white dark:border-slate-900 text-slate-600 dark:text-slate-200 text-[10px] font-extrabold tabular-nums flex items-center justify-center">
+                                    {lessonGlobalIndex}
                                   </span>
                                 )}
                               </button>

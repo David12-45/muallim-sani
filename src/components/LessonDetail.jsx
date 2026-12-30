@@ -11,6 +11,7 @@ import LessonMiniExam from './LessonMiniExam';
 import TajweedWordText from './TajweedWordText';
 import AlphabetCourse from './AlphabetCourse';
 import RuleVisualGuide from './RuleVisualGuide';
+import ModalDialog from './ModalDialog';
 import confetti from 'canvas-confetti';
 import {
   ArrowLeft,
@@ -45,6 +46,7 @@ export default function LessonDetail({ lesson, onBack, onPrevLesson, onNextLesso
   const [playingRowIdx, setPlayingRowIdx] = useState(null);
   const [celebration, setCelebration] = useState(null);
   const rowTimerRef = useRef(null);
+  const rowPlaybackActiveRef = useRef(false);
 
   const handleNextScale = () => {
     const scales = ['100', '115', '130', '150'];
@@ -74,10 +76,12 @@ export default function LessonDetail({ lesson, onBack, onPrevLesson, onNextLesso
   }, [lesson?.id]);
 
   const stopRowPlayback = () => {
+    rowPlaybackActiveRef.current = false;
     if (rowTimerRef.current) {
       clearTimeout(rowTimerRef.current);
       rowTimerRef.current = null;
     }
+    audioService.stopAll();
     setPlayingRowIdx(null);
   };
 
@@ -137,10 +141,13 @@ export default function LessonDetail({ lesson, onBack, onPrevLesson, onNextLesso
       return;
     }
     stopRowPlayback();
+    rowPlaybackActiveRef.current = true;
     setPlayingRowIdx(rIdx);
 
     const playStep = (wIdx) => {
+      if (!rowPlaybackActiveRef.current) return;
       if (wIdx >= words.length) {
+        rowPlaybackActiveRef.current = false;
         setPlayingRowIdx(null);
         return;
       }
@@ -149,8 +156,11 @@ export default function LessonDetail({ lesson, onBack, onPrevLesson, onNextLesso
       setActiveWordKey(key);
       const clean = String(word || '').replace(/[()=ـ]/g, '').trim();
       const goNext = (delay) => {
+        if (!rowPlaybackActiveRef.current) return;
         rowTimerRef.current = setTimeout(() => {
-          playStep(wIdx + 1);
+          if (rowPlaybackActiveRef.current) {
+            playStep(wIdx + 1);
+          }
         }, delay);
       };
       // Ждём окончания озвучки слова, затем короткая пауза; без озвучки — прежний темп
@@ -179,10 +189,12 @@ export default function LessonDetail({ lesson, onBack, onPrevLesson, onNextLesso
       <div className="space-y-3">
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200/90 dark:border-slate-700 border-b-[3px] border-b-slate-300 dark:border-b-slate-950 text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:border-emerald-400 active:border-b-2 active:translate-y-[1px] transition-all shrink-0 cursor-pointer"
+            aria-label="Назад к списку уроков"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-emerald-400 active:scale-[0.98] transition-all shrink-0 cursor-pointer shadow-apple-xs"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+            <ArrowLeft className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
             <span className="hidden sm:inline">К тропе</span>
           </button>
 
@@ -261,13 +273,13 @@ export default function LessonDetail({ lesson, onBack, onPrevLesson, onNextLesso
       </div>
 
       {/* 2. LESSON HERO SHOWCASE CARD */}
-      <div className="relative overflow-hidden bg-white dark:bg-slate-900 border-2 border-slate-200/90 dark:border-slate-800 border-b-4 rounded-3xl p-5 sm:p-7 space-y-4 shadow-apple-sm">
+      <div className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-7 space-y-4 shadow-apple-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-3">
               {lesson.letter && (
-                <div className="w-12 h-12 rounded-2xl bg-emerald-500 border-b-[4px] border-emerald-700 text-white flex items-center justify-center shrink-0">
-                  <span className="font-arabic text-3xl font-bold leading-none">{lesson.letter}</span>
+                <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-apple-xs">
+                  <span className="font-arabic-static text-3xl font-bold leading-none">{lesson.letter}</span>
                 </div>
               )}
               <div>
@@ -425,7 +437,7 @@ export default function LessonDetail({ lesson, onBack, onPrevLesson, onNextLesso
           {lesson.type === 'fatiha' ? (
             <FatihaView embedded />
           ) : (
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-7 border-2 border-slate-200/90 dark:border-slate-800 border-b-4 shadow-apple-sm space-y-5">
+            <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-apple-sm space-y-5">
               {/* Header */}
               <div className="pb-3 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -455,69 +467,104 @@ export default function LessonDetail({ lesson, onBack, onPrevLesson, onNextLesso
               )}
 
               {/* 1. Pairs Section */}
-              {lesson.pairs && lesson.pairs.length > 0 && (
-                <div className="space-y-2.5">
-                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
-                    {lesson.type === 'pairs' ? 'Пары слов для сравнения:' : 'Формула образования звука:'}
-                  </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5" dir="rtl">
-                    {lesson.pairs.map(([a, b], pIdx) => {
-                      const keyA = `pair-${pIdx}-a`;
-                      const keyB = `pair-${pIdx}-b`;
-                      const isActA = activeWordKey === keyA;
-                      const isActB = activeWordKey === keyB;
-                      const sep = lesson.type === 'pairs' ? '—' : '=';
+              {lesson.pairs && lesson.pairs.length > 0 && (() => {
+                const hasLongPhrases = lesson.pairs.some(
+                  ([a, b]) => String(a).includes(' ') || String(b).includes(' ') || String(a).length + String(b).length > 16
+                );
+                const isComparisonPairs = lesson.type === 'pairs';
+                return (
+                  <div className="space-y-2.5">
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                      {isComparisonPairs ? 'Пары слов для сравнения:' : 'Формула образования звука:'}
+                    </h3>
+                    <div
+                      className={`grid gap-3 ${
+                        hasLongPhrases
+                          ? 'grid-cols-1 md:grid-cols-2'
+                          : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                      }`}
+                    >
+                      {lesson.pairs.map(([a, b], pIdx) => {
+                        const keyA = `pair-${pIdx}-a`;
+                        const keyB = `pair-${pIdx}-b`;
+                        const isActA = activeWordKey === keyA;
+                        const isActB = activeWordKey === keyB;
+                        const sep = isComparisonPairs ? '—' : '=';
 
-                      return (
-                        <div
-                          key={pIdx}
-                          className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 flex items-center justify-around gap-2"
-                        >
-                          <button
-                            onClick={() => handleSelectWord(a, keyA)}
-                            className={`px-3 py-1.5 rounded-xl flex flex-col items-center transition-all active:scale-95 cursor-pointer ${
-                              isActA
-                                ? 'bg-emerald-500 text-white shadow-apple-xs'
-                                : 'hover:bg-white dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100'
-                            }`}
+                        return (
+                          <div
+                            key={pIdx}
+                            dir={isComparisonPairs ? 'rtl' : 'ltr'}
+                            className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 overflow-hidden"
                           >
-                            <span className="font-arabic text-4xl sm:text-5xl font-bold leading-relaxed">
-                              <TajweedWordText word={a} highlightTajweed={highlightTajweed} isActive={isActA} />
-                            </span>
-                            {showTranscription && (
-                              <span className={`text-[11px] font-mono font-semibold mt-0.5 ${isActA ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`} dir="ltr">
-                                [{transcribeArabic(a)}]
+                            <button
+                              type="button"
+                              onClick={() => handleSelectWord(a, keyA)}
+                              className={`min-w-0 px-2.5 py-2 rounded-xl flex flex-col items-center justify-center text-center transition-all active:scale-95 cursor-pointer ${
+                                isActA
+                                  ? 'bg-emerald-600 text-white shadow-apple-xs'
+                                  : 'hover:bg-white dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100'
+                              }`}
+                            >
+                              <span
+                                dir="rtl"
+                                className={`font-arabic font-bold leading-relaxed break-words max-w-full ${
+                                  hasLongPhrases ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'
+                                }`}
+                              >
+                                <TajweedWordText word={a} highlightTajweed={highlightTajweed} isActive={isActA} />
                               </span>
-                            )}
-                          </button>
+                              {showTranscription && (
+                                <span
+                                  className={`text-[11px] font-mono font-semibold mt-0.5 break-words max-w-full ${
+                                    isActA ? 'text-white' : 'text-slate-500 dark:text-slate-400'
+                                  }`}
+                                  dir="ltr"
+                                >
+                                  [{transcribeArabic(a)}]
+                                </span>
+                              )}
+                            </button>
 
-                          <span className="font-bold text-sm text-slate-400 select-none">
-                            {sep}
-                          </span>
-
-                          <button
-                            onClick={() => handleSelectWord(b, keyB)}
-                            className={`px-3 py-1.5 rounded-xl flex flex-col items-center transition-all active:scale-95 cursor-pointer ${
-                              isActB
-                                ? 'bg-emerald-500 text-white shadow-apple-xs'
-                                : 'hover:bg-white dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100'
-                            }`}
-                          >
-                            <span className="font-arabic text-4xl sm:text-5xl font-bold leading-relaxed">
-                              <TajweedWordText word={b} highlightTajweed={highlightTajweed} isActive={isActB} />
+                            <span className="font-bold text-sm text-slate-400 dark:text-slate-500 select-none px-0.5" aria-hidden="true">
+                              {sep}
                             </span>
-                            {showTranscription && (
-                              <span className={`text-[11px] font-mono font-semibold mt-0.5 ${isActB ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`} dir="ltr">
-                                [{transcribeArabic(b)}]
+
+                            <button
+                              type="button"
+                              onClick={() => handleSelectWord(b, keyB)}
+                              className={`min-w-0 px-2.5 py-2 rounded-xl flex flex-col items-center justify-center text-center transition-all active:scale-95 cursor-pointer ${
+                                isActB
+                                  ? 'bg-emerald-600 text-white shadow-apple-xs'
+                                  : 'hover:bg-white dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100'
+                              }`}
+                            >
+                              <span
+                                dir="rtl"
+                                className={`font-arabic font-bold leading-relaxed break-words max-w-full ${
+                                  hasLongPhrases ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'
+                                }`}
+                              >
+                                <TajweedWordText word={b} highlightTajweed={highlightTajweed} isActive={isActB} />
                               </span>
-                            )}
-                          </button>
-                        </div>
-                      );
-                    })}
+                              {showTranscription && (
+                                <span
+                                  className={`text-[11px] font-mono font-semibold mt-0.5 break-words max-w-full ${
+                                    isActB ? 'text-white' : 'text-slate-500 dark:text-slate-400'
+                                  }`}
+                                  dir="ltr"
+                                >
+                                  [{transcribeArabic(b)}]
+                                </span>
+                              )}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* 2. Rows of Words with Sequential Row Player */}
               {lesson.rows && lesson.rows.length > 0 && (
@@ -644,29 +691,31 @@ export default function LessonDetail({ lesson, onBack, onPrevLesson, onNextLesso
       )}
 
       {/* 4. BOTTOM LESSON COMPLETION & PREV/NEXT BAR */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border-2 border-slate-200/90 dark:border-slate-800 border-b-4 shadow-apple-sm flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-start">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/90 dark:border-slate-800 shadow-apple-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-start">
           {hasPrev ? (
             <button
+              type="button"
               onClick={onPrevLesson}
-              className="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 border-b-4 border-b-slate-300 dark:border-b-slate-950 text-slate-700 dark:text-slate-200 hover:border-slate-300 text-xs sm:text-sm font-extrabold flex items-center gap-1.5 active:border-b-2 active:translate-y-[2px] transition-all cursor-pointer"
+              className="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300 text-xs sm:text-sm font-bold flex items-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Предыдущий</span>
             </button>
           ) : <div />}
 
           {!isCompleted ? (
             <button
+              type="button"
               onClick={() => handleAwardStars(Math.max(stars, 1), 'Урок успешно завершён!')}
-              className="px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs sm:text-sm font-extrabold border-2 border-emerald-500 border-b-4 border-b-emerald-700 active:border-b-2 active:translate-y-[2px] flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="px-4 sm:px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold border border-emerald-700 active:scale-[0.98] flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap shadow-apple-xs"
             >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Завершить урок (+30 XP)</span>
+              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Завершить (+30 XP)</span>
             </button>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-2 border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm font-extrabold">
-              <CheckCircle2 className="w-4 h-4" />
+            <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm font-bold whitespace-nowrap">
+              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Пройдено ({stars}/3)</span>
             </span>
           )}
@@ -674,24 +723,25 @@ export default function LessonDetail({ lesson, onBack, onPrevLesson, onNextLesso
 
         {hasNext && (
           <button
+            type="button"
             onClick={onNextLesson}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 border-2 border-slate-900 dark:border-white border-b-4 border-b-black dark:border-b-slate-300 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 active:border-b-2 active:translate-y-[2px] transition-all cursor-pointer"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white border border-slate-900 dark:border-emerald-700 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shadow-apple-xs"
           >
             <span>Следующий урок</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
           </button>
         )}
       </div>
 
-      {/* 5. DUOLINGO CELEBRATORY LESSON COMPLETION MODAL */}
+      {/* 5. CELEBRATORY LESSON COMPLETION MODAL */}
       {celebration && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Урок пройден"
+        <ModalDialog
+          open
+          onClose={() => setCelebration(null)}
+          ariaLabel="Урок пройден"
+          maxWidthClass="max-w-md"
         >
-          <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border-2 border-slate-200 dark:border-slate-800 border-b-[6px] shadow-apple-xl text-center space-y-5 animate-duo-pop">
+          <div className="relative w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-apple-xl text-center space-y-5 animate-duo-pop">
             <button
               type="button"
               onClick={() => setCelebration(null)}
@@ -793,7 +843,7 @@ export default function LessonDetail({ lesson, onBack, onPrevLesson, onNextLesso
               )}
             </div>
           </div>
-        </div>
+        </ModalDialog>
       )}
     </div>
   );

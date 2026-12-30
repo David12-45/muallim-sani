@@ -1,5 +1,5 @@
 import React from 'react';
-import { Volume2, Lightbulb, ArrowLeftRight } from 'lucide-react';
+import { Volume2, Lightbulb, ArrowLeftRight, ArrowUpDown } from 'lucide-react';
 import { audioService } from '../services/audio';
 import { transcribeArabic } from '../services/transcribe';
 
@@ -300,12 +300,13 @@ export default function RuleVisualGuide({ lessonId }) {
           {guide.pairs.map((pair, idx) => (
             <div
               key={idx}
-              className="p-3 rounded-2xl bg-white/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-center gap-3 sm:gap-5"
+              className="p-3 rounded-2xl bg-white/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 sm:gap-4"
             >
               <ClickableExample {...pair.left} />
-              <div className="flex flex-col items-center text-amber-600 dark:text-amber-400 shrink-0">
-                <ArrowLeftRight className="w-4 h-4" />
-                <span className="text-[10px] font-extrabold uppercase tracking-wide mt-0.5">Сравни</span>
+              <div className="flex flex-row sm:flex-col items-center justify-center gap-1.5 sm:gap-0.5 text-amber-600 dark:text-amber-400 shrink-0 py-0.5">
+                <ArrowUpDown className="w-4 h-4 sm:hidden" aria-hidden="true" />
+                <ArrowLeftRight className="w-4 h-4 hidden sm:block" aria-hidden="true" />
+                <span className="text-[11px] font-bold uppercase tracking-wide">Сравни</span>
               </div>
               <ClickableExample {...pair.right} />
             </div>

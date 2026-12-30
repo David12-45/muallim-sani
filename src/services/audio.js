@@ -73,25 +73,35 @@ class AudioService {
   }
 
   // Воспроизведение реальной студийной MP3-записи буквы
-  playLetter(letterCharOrStr) {
-    if (!letterCharOrStr) return false;
+  playLetter(letterCharOrStr, onEnd) {
+    if (!letterCharOrStr) {
+      if (onEnd) onEnd(false);
+      return false;
+    }
     const clean = String(letterCharOrStr)
       .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED()=ـ\s]/g, '')
       .trim();
 
     const url = LETTER_TO_MP3[clean] || LETTER_TO_MP3[clean[0]];
-    if (!url) return false;
-
-    if (this.currentAudio) {
-      this.currentAudio.pause();
-      this.currentAudio = null;
+    if (!url) {
+      if (onEnd) onEnd(false);
+      return false;
     }
+
+    this.stopAll();
 
     const audio = new Audio(url);
     this.currentAudio = audio;
-    audio.play().catch(e => {
-      console.log('Audio play error:', e);
-    });
+    let finished = false;
+    const done = (ok) => {
+      if (finished) return;
+      finished = true;
+      if (this.currentAudio === audio) this.currentAudio = null;
+      if (onEnd) onEnd(ok);
+    };
+    audio.onended = () => done(true);
+    audio.onerror = () => done(false);
+    audio.play().catch(() => done(false));
     return true;
   }
 
@@ -122,16 +132,14 @@ class AudioService {
       if (onEnd) onEnd(false);
       return false;
     }
-    if (this.currentAudio) {
-      this.currentAudio.pause();
-      this.currentAudio = null;
-    }
+    this.stopAll();
     const audio = new Audio(`/audio/tts/${id}.mp3`);
     this.currentAudio = audio;
     let finished = false;
     const done = (ok) => {
       if (finished) return;
       finished = true;
+      if (this.currentAudio === audio) this.currentAudio = null;
       if (onEnd) onEnd(ok);
     };
     audio.onended = () => done(true);
@@ -147,15 +155,11 @@ class AudioService {
       .trim();
     // Буква без огласовок — студийный MP3 буквы
     if (LETTER_TO_MP3[clean] && ttsKey(text).replace(/\s/g, '') === clean) {
-      this.playLetter(clean);
-      if (onEnd) setTimeout(() => onEnd(true), 900);
-      return true;
+      return this.playLetter(clean, onEnd);
     }
     if (this.playText(text, onEnd)) return true;
     if (LETTER_TO_MP3[clean]) {
-      this.playLetter(clean);
-      if (onEnd) setTimeout(() => onEnd(true), 900);
-      return true;
+      return this.playLetter(clean, onEnd);
     }
     // Резервный синтез речи браузера (если текст не попал в предгенерированный словарь)
     if (typeof window !== 'undefined' && 'speechSynthesis' in window && ttsKey(text)) {
@@ -180,10 +184,7 @@ class AudioService {
 
   // Воспроизведение официального аудио чтения аята суры Аль-Фатиха (Мишари Рашид аль-Афаси)
   playAyah(surahNumber, ayahNumber, onEndCallback) {
-    if (this.currentAudio) {
-      this.currentAudio.pause();
-      this.currentAudio = null;
-    }
+    this.stopAll();
 
     const sNum = String(surahNumber).padStart(3, '0');
     const aNum = String(ayahNumber).padStart(3, '0');
@@ -193,23 +194,34 @@ class AudioService {
     this.currentAudio = audio;
 
     audio.onended = () => {
-      this.currentAudio = null;
+      if (this.currentAudio === audio) this.currentAudio = null;
       if (onEndCallback) onEndCallback();
     };
 
     audio.onerror = () => {
+      if (this.currentAudio === audio) this.currentAudio = null;
       if (onEndCallback) onEndCallback();
     };
 
     audio.play().catch(() => {
+      if (this.currentAudio === audio) this.currentAudio = null;
       if (onEndCallback) onEndCallback();
     });
   }
 
   stopAll() {
     if (this.currentAudio) {
+      this.currentAudio.onended = null;
+      this.currentAudio.onerror = null;
       this.currentAudio.pause();
       this.currentAudio = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore
+      }
     }
   }
 }

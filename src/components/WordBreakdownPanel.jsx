@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { analyzeArabicWord } from '../services/wordAnalyzer';
 import { audioService } from '../services/audio';
 import { soundFx } from '../services/soundFx';
@@ -9,6 +9,15 @@ import { Sparkles, X, Volume2, Mic, MicOff } from 'lucide-react';
 export default function WordBreakdownPanel({ word, onClose }) {
   const [isListening, setIsListening] = useState(false);
   const [speechFeedback, setSpeechFeedback] = useState(null);
+
+  useEffect(() => {
+    setSpeechFeedback(null);
+    setIsListening(false);
+    speechService.stopListening();
+    return () => {
+      speechService.stopListening();
+    };
+  }, [word]);
 
   if (!word) return null;
 

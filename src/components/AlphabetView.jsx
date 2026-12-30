@@ -92,18 +92,18 @@ export default function AlphabetView() {
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 pb-28 md:pb-12 space-y-7">
-      {/* 1. UNIFIED DUOLINGO HERO HEADER */}
-      <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-white to-emerald-50/70 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/35 p-6 sm:p-8 border-2 border-slate-200/90 dark:border-slate-800 border-b-[5px] border-b-slate-300/80 dark:border-b-slate-950 shadow-apple-sm">
+      {/* 1. EDITORIAL HERO HEADER */}
+      <header className="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 shadow-apple-sm">
         <div className="relative z-10 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             {/* Badges */}
-            <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
               <span className="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/90 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
                 <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                 Метод «Му&apos;аллим Сани»
               </span>
               <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300">
-                29 букв Алифбы
+                28 букв + 2 знака
               </span>
             </div>
 
@@ -115,20 +115,21 @@ export default function AlphabetView() {
             </h1>
 
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Пошаговый курс, атлас всех 29 букв, 4 формы написания в слове, точные махраджи и тренировочные мини-игры.
+              Пошаговый курс по 28 основным буквам, полный атлас с Хамзой и Лям-Алиф, 4 формы написания в слове, точные махраджи и тренировочные мини-игры.
             </p>
           </div>
 
           {/* Quick Launch Game CTA Button */}
           <div className="w-full lg:w-auto shrink-0 flex flex-col sm:flex-row lg:flex-col gap-2">
             <button
+              type="button"
               onClick={() => {
                 soundFx.playTap();
                 setIsGameModalOpen(true);
               }}
-              className="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xs sm:text-sm border-2 border-emerald-500 border-b-4 border-b-emerald-700 active:border-b-2 active:translate-y-[2px] flex items-center justify-center gap-2.5 transition-all group cursor-pointer"
+              className="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm border border-emerald-700 active:scale-[0.98] shadow-apple-sm flex items-center justify-center gap-2.5 transition-all group cursor-pointer"
             >
-              <Gamepad2 className="w-5 h-5 group-hover:rotate-12 transition-transform" />
+              <Gamepad2 className="w-5 h-5 group-hover:rotate-12 transition-transform" aria-hidden="true" />
               <span>Игра: Знаток Алфавита</span>
             </button>
             <p className="text-[11px] text-center text-slate-500 dark:text-slate-400 font-semibold">
@@ -138,11 +139,11 @@ export default function AlphabetView() {
         </div>
       </header>
 
-      {/* 2. PRIMARY NAVIGATION TABS (Tactile Duolingo Style) */}
-      <div className="flex flex-wrap gap-2">
+      {/* 2. PRIMARY NAVIGATION TABS */}
+      <div className="flex flex-wrap justify-center sm:justify-start gap-2">
         {[
           { id: 'course', label: 'Обучение с нуля (7 групп)', icon: GraduationCap },
-          { id: 'atlas', label: 'Атлас 29 букв', icon: BookOpen },
+          { id: 'atlas', label: 'Атлас букв (30)', icon: BookOpen },
           { id: 'rules', label: 'Правила письма', icon: FileText },
           { id: 'sounds', label: 'Звуковые аналогии', icon: Mic }
         ].map((tab) => {
@@ -151,14 +152,15 @@ export default function AlphabetView() {
           return (
             <button
               key={tab.id}
+              type="button"
               onClick={() => { soundFx.playTap(); setMainTab(tab.id); }}
-              className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition-all border-2 border-b-4 active:border-b-2 active:translate-y-[2px] cursor-pointer ${
+              className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all border active:scale-[0.98] cursor-pointer ${
                 active
-                  ? 'bg-emerald-500 border-emerald-500 border-b-emerald-700 text-white'
-                  : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 border-b-slate-300 dark:border-b-slate-950 text-slate-700 dark:text-slate-300 hover:border-emerald-300'
+                  ? 'bg-emerald-600 border-emerald-700 text-white shadow-apple-xs'
+                  : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-400'
               }`}
             >
-              <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'}`} />
+              <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'}`} aria-hidden="true" />
               <span>{tab.label}</span>
             </button>
           );
@@ -211,7 +213,7 @@ export default function AlphabetView() {
                   }`}
                 >
                   <LayoutGrid className="w-3.5 h-3.5" />
-                  <span>Сетка 29</span>
+                  <span>Сетка</span>
                 </button>
               </div>
 
@@ -223,7 +225,7 @@ export default function AlphabetView() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Поиск: Ба, ب, Alif, губная..."
-                  className="w-full pl-9 pr-8 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/70 rounded-xl text-xs sm:text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                  className="w-full pl-9 pr-8 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/70 rounded-xl text-xs sm:text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                 />
                 {searchQuery && (
                   <button
@@ -281,11 +283,11 @@ export default function AlphabetView() {
                 return (
                   <div key={group.id} className="space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 border-b border-slate-200 dark:border-slate-800 pb-2">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-lg font-mono text-xs font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="px-2.5 py-0.5 rounded-lg font-mono text-xs font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 whitespace-nowrap shrink-0">
                           {group.number}
                         </span>
-                        <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+                        <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
                           {group.subtitle}
                         </h3>
                       </div>
@@ -372,13 +374,13 @@ export default function AlphabetView() {
                             {/* Badges */}
                             <div className="flex flex-wrap gap-1 justify-center my-2">
                               {badges.map((b) => (
-                                <span key={b.id} className={`text-[9px] px-1.5 py-0.5 rounded-full border font-semibold ${b.colorClass}`}>
+                                <span key={b.id} className={`text-[10px] px-2 py-0.5 rounded-full border font-semibold ${b.colorClass}`}>
                                   {b.label}
                                 </span>
                               ))}
-                              {!letter.connectsLeft && (
-                                <span className="text-[9px] px-1.5 py-0.5 rounded-full border font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60">
-                                  ⚠️ Не соед.
+                              {!letter.connectsLeft && !badges.some(b => b.id === 'non_connecting') && (
+                                <span className="text-[10px] px-2 py-0.5 rounded-full border font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60">
+                                  Не соед. влево
                                 </span>
                               )}
                             </div>

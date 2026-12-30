@@ -490,50 +490,51 @@ export default function AlphabetCourse({ onBack: externalOnBack, onCompleted }) 
     );
   }
 
+  const TitleTag = externalOnBack ? 'h1' : 'h2';
+
   return (
-    <div className="max-w-2xl mx-auto px-3 sm:px-4 py-4 sm:py-6 pb-28 md:pb-10 space-y-6">
-      {/* Unified Duolingo Top Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-white to-emerald-50/70 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/35 p-6 sm:p-7 border-2 border-slate-200/90 dark:border-slate-800 border-b-[5px] border-b-slate-300/80 dark:border-b-slate-950 shadow-apple-sm">
+    <div className="max-w-3xl mx-auto px-0 sm:px-2 py-2 sm:py-4 pb-28 md:pb-10 space-y-6">
+      {/* Unified Editorial Top Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 p-6 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-apple-sm">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             {externalOnBack && (
               <button
+                type="button"
                 onClick={externalOnBack}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-3 transition-colors active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 mb-3 transition-colors active:scale-95 cursor-pointer"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Назад к тропе</span>
               </button>
             )}
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight text-slate-900 dark:text-white">
+            <TitleTag className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-slate-900 dark:text-white">
               Урок 1: Арабский алфавит
-            </h1>
+            </TitleTag>
             <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm mt-1 leading-relaxed">
-              28 согласных букв, разделённых на <strong>7 удобных групп</strong> по сходству формы.
+              28 основных согласных букв, разделённых на <strong>7 удобных групп</strong> по сходству формы.
             </p>
           </div>
 
-          <div className="shrink-0 px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border-2 border-emerald-200/80 dark:border-emerald-800/70 text-center min-w-[96px]">
+          <div className="shrink-0 px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/70 text-center min-w-[96px]">
             <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
               {learnedCount} / 28
             </div>
-            <div className="text-[10px] text-emerald-700 dark:text-emerald-300 font-extrabold uppercase tracking-wider">Освоено</div>
+            <div className="text-[11px] text-emerald-700 dark:text-emerald-300 font-bold uppercase tracking-wider">Освоено</div>
           </div>
         </div>
 
-        {/* Chunky Duolingo Progress Bar */}
+        {/* Clean Editorial Progress Bar */}
         <div className="mt-5 pt-4 border-t border-slate-200/70 dark:border-slate-800">
           <div className="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
             <span>Общий прогресс алфавита</span>
             <span className="text-emerald-600 dark:text-emerald-400 tabular-nums">{Math.round((learnedCount / 28) * 100)}%</span>
           </div>
-          <div className="h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden p-0.5 border border-slate-200/80 dark:border-slate-700">
+          <div className="h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden border border-slate-200/80 dark:border-slate-700">
             <div
-              className="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all duration-500 rounded-full relative"
-              style={{ width: `${Math.max((learnedCount / 28) * 100, learnedCount > 0 ? 5 : 2)}%` }}
-            >
-              <div className="absolute inset-x-1 top-0.5 h-1 rounded-full bg-white/35" />
-            </div>
+              className="h-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-500 rounded-full"
+              style={{ width: `${(learnedCount / 28) * 100}%` }}
+            />
           </div>
         </div>
       </div>
@@ -570,19 +571,19 @@ export default function AlphabetCourse({ onBack: externalOnBack, onCompleted }) 
                 soundFx.playTap();
                 setView({ mode: 'learn', group: g });
               }}
-              className={`w-full text-left p-4 sm:p-5 rounded-3xl border-2 border-b-4 transition-all flex items-center gap-4 active:border-b-2 active:translate-y-[2px] cursor-pointer ${
+              className={`w-full text-left p-4 sm:p-5 rounded-2xl border transition-all flex items-center gap-4 active:scale-[0.99] cursor-pointer shadow-apple-xs hover:shadow-apple-sm ${
                 isComplete
-                  ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-400 dark:border-emerald-700 border-b-emerald-500'
+                  ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-400 dark:border-emerald-700'
                   : started
-                  ? 'bg-white dark:bg-slate-900 border-amber-300 dark:border-amber-700/70 border-b-amber-400'
-                  : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 border-b-slate-300 dark:border-b-slate-950 hover:border-emerald-300 dark:hover:border-emerald-700'
+                  ? 'bg-white dark:bg-slate-900 border-amber-300 dark:border-amber-700/70'
+                  : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-700'
               }`}
             >
               <div
-                className={`w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center font-extrabold text-sm border-b-[3px] ${
+                className={`w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center font-bold text-sm border ${
                   isComplete
-                    ? 'bg-emerald-500 border-emerald-700 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-950 text-slate-700 dark:text-slate-200'
+                    ? 'bg-emerald-600 border-emerald-700 text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
                 }`}
               >
                 {isComplete ? <Check className="w-5 h-5 stroke-[3]" /> : gi + 1}
@@ -625,10 +626,12 @@ function Wrap({ title, onBack, children }) {
     <div className="max-w-xl mx-auto px-3 sm:px-4 py-4 sm:py-6 pb-28 md:pb-10">
       <div className="mb-4 flex items-center gap-2.5">
         <button
+          type="button"
           onClick={onBack}
-          className="p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-emerald-500 active:scale-95 transition"
+          aria-label="Назад к списку групп"
+          className="p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-emerald-500 active:scale-95 transition cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         </button>
         <h1 className="font-extrabold text-lg text-slate-900 dark:text-white truncate">
           {title}

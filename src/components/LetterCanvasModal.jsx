@@ -3,11 +3,12 @@ import { X, RotateCcw, Check, Sparkles, Palette, Edit3 } from 'lucide-react';
 import { storageService } from '../services/storage';
 import { soundFx } from '../services/soundFx';
 import confetti from 'canvas-confetti';
+import ModalDialog from './ModalDialog';
 
 export default function LetterCanvasModal({ letter, onClose }) {
   const canvasRef = useRef(null);
   const [isDrawing, setIsDrawing] = useState(false);
-  const [strokeColor, setStrokeColor] = useState('#059669'); // emerald
+  const [strokeColor, setStrokeColor] = useState('#8C2D28'); // pomegranate editorial ink
   const [strokeWidth, setStrokeWidth] = useState(14);
   const [hasDrawn, setHasDrawn] = useState(false);
   const [showGuide, setShowGuide] = useState(true);
@@ -106,19 +107,19 @@ export default function LetterCanvasModal({ letter, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[92vh]">
+    <ModalDialog open onClose={onClose} ariaLabelledBy="canvas-modal-title" maxWidthClass="max-w-lg">
+      <div className="relative w-full bg-white dark:bg-slate-900 rounded-3xl shadow-apple-xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
-              <Edit3 className="w-5 h-5" />
+              <Edit3 className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <h1 id="canvas-modal-title" className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
                 <span>Пропись: {letter.name}</span>
-                <span className="font-arabic text-emerald-600 text-lg">({letter.arabic})</span>
-              </h3>
+                <span className="font-arabic text-emerald-600 dark:text-emerald-400 text-lg">({letter.arabic})</span>
+              </h1>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Обведите пальцем или пером по контуру
               </p>
@@ -126,10 +127,12 @@ export default function LetterCanvasModal({ letter, onClose }) {
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            aria-label="Закрыть пропись"
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -197,17 +200,25 @@ export default function LetterCanvasModal({ letter, onClose }) {
         <div className="p-3 sm:p-4 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
           {/* Colors */}
           <div className="flex items-center gap-1.5">
-            {['#059669', '#d97706', '#2563eb', '#dc2626', '#1e293b'].map(c => (
+            {[
+              { hex: '#8C2D28', label: 'Гранатовый' },
+              { hex: '#1E293B', label: 'Чернильно-синий' },
+              { hex: '#A46A28', label: 'Охра' },
+              { hex: '#2B6E68', label: 'Хвойный' },
+              { hex: '#524082', label: 'Сливовый' }
+            ].map(({ hex, label }) => (
               <button
-                key={c}
+                key={hex}
+                type="button"
+                aria-label={`Цвет пера: ${label}`}
                 onClick={() => {
-                  setStrokeColor(c);
+                  setStrokeColor(hex);
                   soundFx.playTap();
                 }}
-                className={`w-7 h-7 rounded-full border-2 transition-transform active:scale-90 ${
-                  strokeColor === c ? 'scale-110 border-white shadow-md ring-2 ring-emerald-500' : 'border-transparent'
+                className={`w-7 h-7 rounded-full border-2 transition-transform active:scale-90 cursor-pointer ${
+                  strokeColor === hex ? 'scale-110 border-white shadow-md ring-2 ring-emerald-500' : 'border-transparent'
                 }`}
-                style={{ backgroundColor: c }}
+                style={{ backgroundColor: hex }}
               />
             ))}
           </div>
@@ -237,11 +248,12 @@ export default function LetterCanvasModal({ letter, onClose }) {
             </button>
 
             <button
+              type="button"
               onClick={handleFinish}
               disabled={!hasDrawn}
-              className={`px-4 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-md transition-all active:scale-95 ${
+              className={`px-4 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-apple-sm transition-all active:scale-95 ${
                 hasDrawn
-                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/30'
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer'
                   : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
               }`}
             >
@@ -251,6 +263,6 @@ export default function LetterCanvasModal({ letter, onClose }) {
           </div>
         </div>
       </div>
-    </div>
+    </ModalDialog>
   );
 }

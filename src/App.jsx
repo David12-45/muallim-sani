@@ -40,12 +40,12 @@ export default function App() {
       document.documentElement.classList.add('dark');
       storageService.setTheme('dark');
       if (schemeMeta) schemeMeta.setAttribute('content', 'dark');
-      if (themeMeta) themeMeta.setAttribute('content', '#090A0F');
+      if (themeMeta) themeMeta.setAttribute('content', '#101520');
     } else {
       document.documentElement.classList.remove('dark');
       storageService.setTheme('light');
       if (schemeMeta) schemeMeta.setAttribute('content', 'light');
-      if (themeMeta) themeMeta.setAttribute('content', '#F8FAFC');
+      if (themeMeta) themeMeta.setAttribute('content', '#FAF8F3');
     }
   }, [darkMode]);
 
@@ -179,7 +179,7 @@ export default function App() {
       <footer className="relative z-10 mt-auto bg-white/80 dark:bg-slate-900/70 border-t border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 py-8">
         <div className="max-w-4xl mx-auto px-4 text-center space-y-2.5">
           <div className="flex items-center justify-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-emerald-500 border-b-2 border-emerald-700 flex items-center justify-center text-white font-arabic text-base font-bold">
+            <div className="w-7 h-7 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-arabic text-base font-bold">
               م
             </div>
             <span className="font-brand font-bold text-sm text-slate-900 dark:text-white tracking-tight">
